@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>猫去了哪里 · 表征的作用｜图像生成这一年</title><meta name="description" content="许多张照片，逐处取平均。墙还在，猫没了。">
+<title>表征为什么能加快图像生成？ · 表征与像素扩散｜图像生成这一年</title><meta name="description" content="从 RAE 到 Semantic Detour Flow，模型越来越早地决定画什么。这个决定非得留到最后吗？">
 <meta name="theme-color" content="#faf3e7"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/01.html">
-<meta property="og:title" content="猫去了哪里 · 表征的作用｜图像生成这一年"><meta property="og:description" content="许多张照片，逐处取平均。墙还在，猫没了。">
+<meta property="og:title" content="表征为什么能加快图像生成？ · 表征与像素扩散｜图像生成这一年"><meta property="og:description" content="从 RAE 到 Semantic Detour Flow，模型越来越早地决定画什么。这个决定非得留到最后吗？">
 <meta property="og:image" content="https://yetbye.github.io/imagegen-2026/art/01.webp"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/01.html">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
@@ -13,31 +13,27 @@
  <button class="menu" aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></button></div></header>
 <main id="main">
  <div class="progress"></div><article>
- <div class="front"><a href="index.html#c01">图像生成这一年</a><small>第一讲 <i></i> 表征的作用</small><h1>猫去了哪里</h1></div>
+ <div class="front"><a href="index.html#c01">图像生成这一年</a><small>第一讲 <i></i> 表征与像素扩散</small><h1>表征为什么能加快图像生成？</h1></div>
+ <div class="prose"><p>最早让我信服的是一排很糊的图。把同一类照片逐个像素求平均。比如一组猫，左上角那只正扭过脸，靠右的那只趴着，还有一只横在整幅图上。平均到最后，猫没了。</p>
+<p>换个顺序。每张照片先过一遍 DINOv2，取出这个视觉编码器对图像内容的描述，也就是它的表征。再把这些特征求平均。<a class="cite" id="paper-2611-38522" href="https://arxiv.org/abs/2611.38522" title="Semantic Detour Flow: Pixel Diffusion that Decides Semantics First" target="_blank" rel="noopener noreferrer">Semantic Detour Flow</a> 在 ImageNet 上做了这组对照。把各类的像素均值图交给图像分类器，它几乎认不出来。换成特征均值，线性分类器却认出了全部类别。两边用的分类器不同，这个实验能说明的是，换一种表示方法，取平均时留下的信息会很不一样。</p>
+<p>这里藏着一个跟扩散模型关系很近的问题。猫耳朵画得糊，究竟是模型还不会画耳朵，还是它心里有好几只合理的猫，耳朵恰巧没长在同一个位置？</p>
+<h2>扩散模型的第一笔，为什么容易糊</h2>
+<p>先看最简单的一种训练办法。取一张照片，加上噪声，要求模型从这张带噪的图里预测原图，用平方误差衡量它猜得准不准。噪声很重的时候，许多原图都能解释眼前这片杂点。如果训练得足够好，模型给出的最优预测就是这些原图按各自可能性加权的平均。这叫条件均值。</p>
+<p>开头那排图只按类别求平均，实际的去噪预测还得考虑眼前的噪声样本。两者有个共同的麻烦。假如一只猫向左看、一只向右看，像素平均会把它们各自清楚的轮廓抹掉。换到一个对姿态不太敏感的特征空间，「这里有一只猫」这件事却容易保留下来。</p>
+<p>这也解释了我读去年秋天那篇表征自编码器论文 <a class="cite" id="paper-2510-11690" href="https://arxiv.org/abs/2510.11690" title="Diffusion Transformers with Representation Autoencoders" target="_blank" rel="noopener noreferrer">RAE</a> 时的一处困惑。做潜空间扩散，原先很自然的理由是图太大，压小了好算。RAE 偏挑了很宽的特征来生成，训练反倒快了。作者拿一块图像的原始像素，摊成和 DINOv2 特征一样长的向量，再让扩散模型去学。长度相同，生成效果差得很远。压成多少个数，解释不了这些数里什么东西容易学。</p>
+<p>高维本身倒是给 RAE 添了个很具体的麻烦。只拿一张图训练，看网络能不能把它记下来。网络太窄，连这张图都学不好，一味加深也不管用。把宽度补足，损失才降下来。可见同一份表征，语义上的便利和网络处理它的计算代价完全可以同时存在。</p>
  <figure><button title="展开插图" aria-label="展开插图"><img src="art/01.webp" width="828" height="462" alt="摊在桌上的几张相片，猫在墙头坐着、走着、低头舔爪。"></button></figure>
- <div class="prose"><p>我想从一张看不出猫的照片，讲这一年的图像生成。</p>
-<p>有个办法可以得到这张照片。去河埠头那堵矮墙上拍猫。它爱在那里晒背。今天脸冲着河，明天背过身去，后天来迟了，画面右边只来得及收进一截尾巴。等攒够了，把相片摞齐，每个位置上的颜色取个平均。</p>
-<p>墙还在。对岸的桥洞也在，淡淡的，连同水里的半个圆。猫没了。</p>
-<p>知道底细的人肯在那团黄里指认出一只猫来。我尤其关心它的耳朵。假如每张底片上，耳尖连逆光的绒毛都看得清清楚楚，只消这些耳朵长得稍微错开些，合起来就足够糊了。给这张相片调焦有什么用呢？</p>
-<p>去年秋天读到「表征」这个词，到今年冬天，我渐渐习惯了先问一句，拿什么来平均？</p>
-<hr>
-<p>一张照片进了电脑，按行按列记下各处的颜色，叫像素。也可以把它交给一张学过认东西的网络，取出它在半途记下的许多量。这样做有个好处。猫挪了地方，原先橘黄的那一格如今是灰绿的河水，颜色换了个彻底，网络里面却还留着一些前后相认的东西。这一份记录，就是这里说的表征。</p>
-<p>年底读到一个很合我心意的试验。把同类的照片收在一起，照开头的办法平均，交给认图的机器，类别已经很难认了。换个次序，每张先认到半途，把那份记录抽出来，平均了，再请一个简单的分类器往下认。许多在照片里消失了的东西，这时都叫得出名字。</p>
-<p>两边请的考官不同。我喜欢这个试验，恰好因为它把一道平常容易忽略的手续单独拎了出来。我们有权挑选在哪儿做那道加法。</p>
-<p>这事同画图的关系，要从画的第一笔说起。扩散模型起初得到一片噪声，像老电视机没调到台。问它干净的原图长什么样，它手头的证据少得可怜。用平方误差教它猜，它学得再好，交上来的也该是各种合乎情理的原图，按各自的可能性加权平均的结果。</p>
-<p>所以我见了那团黄，倒愿意替它分辩几句。它还没有理由偏爱哪一只耳朵。此时催它把耳朵画尖，等于要它随口挑一张底片。</p>
-<p>我想让它先把各张底片上意见相同的事办了。</p>
-<p>这话有个容易弄反的地方。既然第一笔这么糊，为什么画到末了，耳朵又能一根毛一根毛地长出来？每次作了估计，画面就跟着挪动一点。下一次再猜，凭据已经不同。好比同一本相簿，先剔去背过脸的，再剔去低头的，余下几张耳尖的位置渐渐挨拢。始终取平均，参与平均的却早换过好几回了。</p>
-<hr>
-<p>去年那篇讲表征自编码器的文章，做法很干脆。认图的网络原封不动，另教一个解码器，凭它留下的记录把照片还原。日后凭空作画，生成器就专心学着写这样的记录，写完，交给解码器去显影。</p>
-<p>我原以为认东西的机器早把无关紧要的事忘了。单看它认猫，换一堵墙无妨，换个时辰也无妨。等照片洗出来，才晓得它记性这样好。一件事用不着说出口，跟它没有被记下，相隔很远。</p>
-<p>麻烦也出在显影上。拿真照片抄下来的记录，字迹有它的规矩。生成器自己写，难免有些笔画出了格。解码器天天读惯工整的字，有些地方差一大截它也让过去，有些地方才歪一点，整幅画就花了。这使我舍不得太早把照片扔掉。</p>
-<p>有一种画法便一直留着像素。桌上同时摊着认图的记录和画纸，两边起初都蒙着噪声。可以一齐擦，也可以让记录先清楚起来，再照着它慢慢擦画纸。试下来，后一个次序很好。画毕，记录就可以撤了。像素自始至终有自己的去处，细处不必全凭一张旧记录去猜。</p>
-<p>至此我觉得那份记录很像写生时用来比远近的一支铅笔。画家伸直了胳膊，眯起一只眼睛。过一会儿又举起来。没有人规定这支笔得留在画里。</p>
-<p>再往后读，果然有人连那张单独的记录纸也省了。每回就眼下这点画面估一份特征，留给下一回看。故意把中途的一份弄脏，画面会跟着动，下一回却有了重新估量的机会。我偏爱这里的反悔余地。开头让它认猫，是图个省心，认出了猫就不许它改口，未免太早。</p>
-<p>十一月底，做平均试验的那班人又省掉一道手续。趁噪声还重，训练时教网络往认图的特征那边走。等轮廓有了着落，目的地渐渐换成原来的像素。训练完，撤走当初帮它认图的老师，画起来照旧从噪声走到一张照片。</p>
-<p>我把这篇留在案头，倒过来又读了一遍。先读末了那些小字印坏、手指画错的图，再翻回卷首，看那排糊图。同样是没画清楚，到了末了，有些错再也不能拿许多张底片来宽解了。</p>
-<p>墙头的猫睡醒了，掉过脸来。方才说只消认得是猫，我很满意。现在它左耳尖上有一小撮白毛，我又要它一丝不差地留下。</p></div>
- <details id="sources"><summary>延伸阅读　<small>6 篇论文</small></summary><ol><li><small class="hint">凭认图时留下的特征还原照片</small><a href="https://arxiv.org/abs/2510.11690" target="_blank" rel="noopener noreferrer" lang="en">Diffusion Transformers with Representation Autoencoders <span>↗</span></a></li><li><small class="hint">两份记录，先擦去哪一份的噪声</small><a href="https://arxiv.org/abs/2602.11401" target="_blank" rel="noopener noreferrer" lang="en">Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation <span>↗</span></a></li><li><small class="hint">当生成的记录偏出了格</small><a href="https://arxiv.org/abs/2602.08620" target="_blank" rel="noopener noreferrer" lang="en">Improving Reconstruction of Representation Autoencoder <span>↗</span></a></li><li><small class="hint">同样的偏差，往哪个方向更要紧</small><a href="https://arxiv.org/abs/2609.31620" target="_blank" rel="noopener noreferrer" lang="en">Rethinking the Reconstruction-Generation Gap in Representation Autoencoders <span>↗</span></a></li><li><small class="hint">每一步都可重估的特征</small><a href="https://arxiv.org/abs/2610.11751" target="_blank" rel="noopener noreferrer" lang="en">Dino Forcing Flow Models: Do not denoise what you can predict <span>↗</span></a></li><li><small class="hint">猫的照片和特征，分别取平均</small><a href="https://arxiv.org/abs/2611.38522" target="_blank" rel="noopener noreferrer" lang="en">Semantic Detour Flow: Pixel Diffusion that Decides Semantics First <span>↗</span></a></li></ol></details>
- </article><div class="turn"><a href="index.html"><small>卷首</small>图像生成这一年</a><a href="index.html#c01" title="八讲目录" aria-label="八讲目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></a><a href="02.html"><small>下一讲 <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h34m-7-6 7 6-7 6"/></svg></small>杯沿上缺了一点瓷</a></div>
+ <h2>要保留的是信息，还是它出现的次序</h2>
+<p>RAE 冻结视觉编码器，训练一个解码器把特征还原成图。扩散模型从噪声出发，生成的就是这份特征。它得同时满足两个要求。噪声重时，各张照片共有的内容要容易辨认。等到还原时，这张照片独有的纹理、颜色和小字也得能找回来。</p>
+<p>这两个要求放到一起，我觉得有些为难。比如为了认出猫，耳朵挪一点，特征最好别变太多。要照原样把耳尖画回去，挪了多少又非记下来不可。</p>
+<p><a class="cite" id="paper-2602-11401" href="https://arxiv.org/abs/2602.11401" title="Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation" target="_blank" rel="noopener noreferrer">Latent Forcing</a> 的可取之处，是把它们在时间上拆开。模型同时保留语义特征和像素，两边各有自己的噪声进度。你可以让它们一起去噪，也可以让特征先清楚起来，随后借这份特征画出像素。在作者比较的几种安排里，先完成特征去噪、再处理像素的级联方式表现最好。</p>
+<p>留意最后这一步。像素有自己从噪声到图像的完整过程。哪怕特征里少了几根胡须，像素模型还可以依据局部上下文生成它们。这和拿到一份固定的特征，要求解码器把原图交回来，给模型的自由相差很大。</p>
+<p>为什么值得给像素这点自由？<a class="cite" id="paper-2602-08620" href="https://arxiv.org/abs/2602.08620" title="Improving Reconstruction of Representation Autoencoder" target="_blank" rel="noopener noreferrer">LV-RAE</a> 发现，拿真实照片编码出来的特征去解码，细节可以很好。给同一份特征掺一点噪声，图就坏了。后来 <a class="cite" id="paper-2609-31620" href="https://arxiv.org/abs/2609.31620" title="Rethinking the Reconstruction-Generation Gap in Representation Autoencoders" target="_blank" rel="noopener noreferrer">Rethinking the Reconstruction-Generation Gap</a> 干脆把扩散模型采好的整批特征存下来，换个解码器，出图质量就变了。只看生成的成片，我们连问题出在生成器还是解码器都很难分清。下一讲专门讲这个实验。</p>
+<h2>如果只在开头用得上表征</h2>
+<p>顺着 Latent Forcing 往下想，既然画到后来可以扔掉特征，为什么起初还要给它单独配一份噪声，从头生成一遍？</p>
+<p><a class="cite" id="paper-2610-11751" href="https://arxiv.org/abs/2610.11751" title="Dino Forcing Flow Models: Do not denoise what you can predict" target="_blank" rel="noopener noreferrer">DINO Forcing</a> 让模型根据当前画面预测一份 DINO 特征，留给下一步当条件。等画面更新，再估一次。这样采样时只需要沿一条轨迹走。有个对照很说明问题。允许模型把自己的预测传给下一步，已经有所改善。保持这套机制，改教它预测图像、MAE 特征或 DINO 特征，收益又拉开了。DINO 特征在这里最好。模型有机会回看是一件事，回看时能看出什么又是另一件事。</p>
+<p>到十一月底，Semantic Detour Flow 连采样时反复预测特征的手续也省去了。训练时，噪声很重的一段把目标引向语义特征，随后逐渐转向干净像素。训练完，沿像素空间的速度场采样就行，编码器和解码器都可以撤走。它在收敛速度上仍落后于直接做语义潜空间扩散，换来的是最后那些细节能由像素模型自己完成。</p>
+<p>这一年，我对表征的看法改得最多的地方在这里。原来挑一个编码器，我会先看它把图记得多全。现在我想多看一张图，噪声还很重，模型刚作完第一次预测。那时候如果已经认得出猫，至于耳尖究竟落在哪儿，大可以等下一步有了更多依据再定。</p></div>
+ <details id="sources"><summary>延伸阅读　<small>6 篇论文</small></summary><ol><li><small class="hint">比较类别均值，再随噪声水平切换训练目标</small><a href="https://arxiv.org/abs/2611.38522" target="_blank" rel="noopener noreferrer" lang="en">Semantic Detour Flow: Pixel Diffusion that Decides Semantics First <span>↗</span></a></li><li><small class="hint">等宽的像素与特征对照，为什么宽度不够时连单图都学不好</small><a href="https://arxiv.org/abs/2510.11690" target="_blank" rel="noopener noreferrer" lang="en">Diffusion Transformers with Representation Autoencoders <span>↗</span></a></li><li><small class="hint">分别调整特征与像素的去噪时间表</small><a href="https://arxiv.org/abs/2602.11401" target="_blank" rel="noopener noreferrer" lang="en">Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation <span>↗</span></a></li><li><small class="hint">解码器在真实潜码附近对扰动的敏感性</small><a href="https://arxiv.org/abs/2602.08620" target="_blank" rel="noopener noreferrer" lang="en">Improving Reconstruction of Representation Autoencoder <span>↗</span></a></li><li><small class="hint">固定生成潜码，单独改变解码方式</small><a href="https://arxiv.org/abs/2609.31620" target="_blank" rel="noopener noreferrer" lang="en">Rethinking the Reconstruction-Generation Gap in Representation Autoencoders <span>↗</span></a></li><li><small class="hint">自我条件的收益有多少来自 DINO 特征</small><a href="https://arxiv.org/abs/2610.11751" target="_blank" rel="noopener noreferrer" lang="en">Dino Forcing Flow Models: Do not denoise what you can predict <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="index.html"><small>卷首</small>图像生成这一年</a><a href="index.html#c01" title="八讲目录" aria-label="八讲目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></a><a href="02.html"><small>下一讲 <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h34m-7-6 7 6-7 6"/></svg></small>重建更准，生成为什么反而变差？</a></div>
  <dialog><button aria-label="合上画页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><img src="art/01.webp" alt="摊在桌上的几张相片，猫在墙头坐着、走着、低头舔爪。"><p>摊在桌上的几张相片，猫在墙头坐着、走着、低头舔爪。</p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v19m-6-6 6 6 6-6"/></svg></a></footer></body></html>

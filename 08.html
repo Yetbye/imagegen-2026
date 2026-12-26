@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>对岸亮了一盏灯 · 语言模型与像素｜图像生成这一年</title><meta name="description" content="倘若谁也看不见相邻的一格，灯影还能接得上吗？">
+<title>语言模型能逐个像素画图吗？ · 大模型的像素生成能力｜图像生成这一年</title><meta name="description" content="Astra 能写程序画图。如果每次只许它报一个像素的颜色，整张画还能拼出来吗？">
 <meta name="theme-color" content="#faf3e7"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/08.html">
-<meta property="og:title" content="对岸亮了一盏灯 · 语言模型与像素｜图像生成这一年"><meta property="og:description" content="倘若谁也看不见相邻的一格，灯影还能接得上吗？">
+<meta property="og:title" content="语言模型能逐个像素画图吗？ · 大模型的像素生成能力｜图像生成这一年"><meta property="og:description" content="Astra 能写程序画图。如果每次只许它报一个像素的颜色，整张画还能拼出来吗？">
 <meta property="og:image" content="https://yetbye.github.io/imagegen-2026/art/08.webp"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/08.html">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
@@ -13,33 +13,27 @@
  <button class="menu" aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></button></div></header>
 <main id="main">
  <div class="progress"></div><article>
- <div class="front"><a href="index.html#c08">图像生成这一年</a><small>第八讲 <i></i> 语言模型与像素</small><h1>对岸亮了一盏灯</h1></div>
+ <div class="front"><a href="index.html#c08">图像生成这一年</a><small>第八讲 <i></i> 大模型的像素生成能力</small><h1>语言模型能逐个像素画图吗？</h1></div>
+ <div class="prose"><p>要试语言模型心里有没有一幅完整的画，可以把问题出得很小。告诉它画什么，画布多大，给定一个坐标，只许回答这个像素的颜色。问完关掉会话。隔壁那个像素，另开一次，谁也看不到谁的答案。</p>
+<p><a class="cite" id="paper-2610-19025" href="https://arxiv.org/abs/2610.19025" title="How Far Can Coding Agents Go in Visual Generation?" target="_blank" rel="noopener noreferrer">How Far Can Coding Agents Go in Visual Generation?</a> 真这么做了。一张边长 128 像素的画，要问 16,384 次。把颜色按坐标填回去，退远些看，布局和色调居然相当一致。走近了看，五官没长好。</p>
+<p>读到这里，我很想把「逐个像素画图」这句话拆开。上面这个模型，每次真的只决定一个像素。平时让 Astra 写程序画图，它却可以先决定脸的位置，再让画左右眼的两段代码共用同一个中心。两种做法最后都交给你一张位图，中间允许它做的事，差得太远。</p>
+<h2>相邻的像素靠什么约好</h2>
+<p>单像素实验里，每一次问答至少共享了题目、坐标系和模型参数。假如题目是画一轮居中的满月，各自根据坐标算一算离中心有多远，大半个画面就能对上。现在添一句，月亮被几根柳条遮住。每次回答都知道柳条往下垂，但哪一根从哪儿垂下来？只要邻格各自偏爱一幅稍有不同的构图，这根柳条就接不上了。</p>
+<p>这个小实验只试了几个主题。我愿意从中读出的，是语言模型内部已经有些可重复的空间安排。要把同一个具体安排维持到整张图画完，还得另想办法。</p>
+<p>在 <a class="cite" id="paper-2611-20628" href="https://arxiv.org/abs/2611.20628" title="PixelBench: Evaluating Language Models for Pixel-Art Creation" target="_blank" rel="noopener noreferrer">PixelBench</a> 里，模型可以一次写完调色板和逐行的像素，也能动用绘图工具，画一阵，回头看，再改。画布很小的时候，直接报格子和用工具的成绩相近。画布放大，差距就出来了。逐行写完的办法很快吃力，有些模型连画都交不齐。</p>
+<p>我尤其喜欢里面一次改图的起手式。模型先写程序把小画放大，把各色列成调色板，又把画印成字符矩阵。费这些工夫，是为了在动手之前看清哪几格属于同一件东西。知道那一块都是衣袖，换颜色时就能整块选中。原先要挨个回答的那些问题，现在只做一次决定。</p>
  <figure><button title="展开插图" aria-label="展开插图"><img src="art/08.webp" width="828" height="462" alt="暮色里，猫回到瓦墙上。对岸灯火初上，映在水里。"></button></figure>
- <div class="prose"><p>天暗下来，对岸人家陆续点灯。初点的一盏，倒好说在哪扇窗里。等水面也亮起来，你指着其中一粒问我，这一点该用什么颜色，我得先看一眼它上下左右。</p>
-<p>有个试验偏不许看。</p>
-<p>请同一个语言模型来画一幅画。每回另开一次谈话，告诉它要画什么，纸有多大，这一回轮到哪一格。只问这一格的颜色。答完，就把这回谈话关掉。隔壁那一格另起炉灶，谁也不知道挨着自己的那位用了什么颜色。</p>
-<p>单是一张边长 128 格的画，便得这么问上 16384 回。</p>
-<p>我喜欢这件事里那一点近乎迂腐的耐性。若是轮到画眼睛，左眼不晓得右眼在哪里。后来把答复照地址一一送回去，远远望去，竟也有个大概的章法，色调也相称。近看，五官没有长好。</p>
-<p>各人手里都拿着同一句话，都知道自己在纸上哪一处，也都带着同一段长久的学画经历。单凭这点共同的家底，许多地方已经约得齐。至于一双眼睛为什么不像同一个人的，我倒想替这些素未谋面的邻居留一扇小门。</p>
-<p>倒过来想一件小事。纸上画一轮月亮，正当中，又圆又白。给我方格的地址，我也能算出这一点该在月内还是月外。若说月亮给柳条遮去了一点，我就须多问一句，今夜是哪一根柳条？大家都晓得柳树的样子，偏偏各人心里垂下来的那一枝，长短参差。</p>
-<hr>
-<p>门一开，先得问一句，许不许他们商量一套省事的办法？</p>
-<p>譬如画窗棂。第一笔落在哪里，每隔多宽添一根，横木到了哪一行穿过去。只消把这几件事议定，写成一小段程序，余下各格照办。哪怕窗子由半扇添到满楼，也不必挨个去问。</p>
-<p>有人把这两种办法拿去画真正的像素画。小小一枚人物，颜色拣好，一行一行把格子报完，居然同画一阵、看一阵、改一阵的做法相差无几。纸一放大，直报格子的就接不上气了。倒是会选出一片、另铺一层、把一处的花样重复过去的，渐渐把画铺满。</p>
-<p>我很喜欢其中有个改图的动作。接过小画，先写一段短程序，把画放大，把颜色逐样列出来，又把小人印成一排排字符。好生端详过，才肯动那几格。远看小人挺着胸，近看不过是衣襟外多出来的一点亮色。若嫌多事顺手抹了，他就佝偻了。</p>
-<p>这样小的人物，连看画的眼睛也得留神。曾有人试验，在画的左边和上边垫一点透明的空处，再请机器来看。画中人的身量、衣裳、神气，丝毫未动。只是放大以后，那一格格颜色同机器分块取样的地方错开了些，机器和人的意见相合到什么地步，竟也跟着变了。</p>
-<p>这一年，叫 Astra 这样的语言模型执笔，准许写程序，排字、画符号，确有些活做得比直接出图的模型齐整。去看另一边出的考题，厨房里既要有椅子又要有凳子，数目各有指定，光是围桌数一遍，就能挑出不少错来。写循环的人在这里占了便宜。可一换成人物，换成皮肤、衣褶，原先那点便宜就不大经用了。</p>
-<p>说到准，我得插一句题外话。有次比试给照片去噪，写程序的一方交出一张准得出奇的答卷。细查，它把出题时撒上去的那一把噪声照样又做了一把，两下相减。抽掉这张卷子重算，原先领先的一方就落到了后面。</p>
-<p>同一张复原得纤毫毕现的照片，知道来历以前和以后，我肯托付给它修的旧相片，数目相差甚多。</p>
-<hr>
-<p>还有一件更叫我介意。给模型看一间屋子，指两处地方，问哪处离人近。它能答对不少。请它把远近画成一张由明到暗的图，咱们再从图上那两处读答案，反倒错得多了。</p>
-<p>一间屋子的远近，落到纸上，原来要处处相安。墙面上一道斜坡，倾斜的分寸略动一动，许多对地方的远近次序都跟着颠倒。只问一对，答对就过去了。画一面墙，得替沿墙各处同时作保。</p>
-<p>至于纸笔本身够不够用，有人另备一段程序，在同一块画布上，限定同样的笔数，照着现成的照片一点点逼近，居然能还原得很像。有真迹在旁，许你随时核对，笔是够用的。如今收起真迹，只凭一句话，凭什么知道那道斜坡该落在哪里？</p>
-<p>有一种合画的办法，先由擅长逐项往下写的模型安顿物件和彼此的关系，再由扩散模型铺开明暗。好处我明白。若叫我替这两位分一分工，分到水边，还是要犯难。</p>
-<p>窗里亮了一盏灯，水里要有一道影子。这句话我写得出来。风过来，影子断成几截，最远的一截正要熄，又碰上一道水纹，亮了一下。我等的恰好是这一下。</p>
-<p>开篇说起那一叠相片，嫌猫动来动去，合在一处，看不见猫。如今我想把它们依着拍下来的日子，一张一张摊开。</p>
-<p>秋天那张，墙头有柿子。下一张只剩枝子。再往下翻，天色一天比一天暗得早，猫仍旧坐在原处，面朝对岸。</p>
-<p>今夜先亮的，还是那扇窗。</p></div>
- <details id="sources"><summary>延伸阅读　<small>6 篇论文</small></summary><ol><li><small class="hint">一格一问的画和写程序的 Astra</small><a href="https://arxiv.org/abs/2610.19025" target="_blank" rel="noopener noreferrer" lang="en">How Far Can Coding Agents Go in Visual Generation? <span>↗</span></a></li><li><small class="hint">去噪试验里的那张特殊答卷</small><a href="https://arxiv.org/abs/2612.34255" target="_blank" rel="noopener noreferrer" lang="en">VS-Code Bench: Evaluating Coding Agents as General-Purpose Visual Problem Solvers <span>↗</span></a></li><li><small class="hint">数一数厨房里的椅子和凳子</small><a href="https://arxiv.org/abs/2608.14976" target="_blank" rel="noopener noreferrer" lang="en">Benchmarking Frontier Text-to-Image Models on Image-Description Prompts <span>↗</span></a></li><li><small class="hint">口述远近和画出深度</small><a href="https://arxiv.org/abs/2612.14575" target="_blank" rel="noopener noreferrer" lang="en">Code-Native Visual Intelligence <span>↗</span></a></li><li><small class="hint">把小人印成一排排字符</small><a href="https://arxiv.org/abs/2611.20628" target="_blank" rel="noopener noreferrer" lang="en">PixelBench: Evaluating Language Models for Pixel-Art Creation <span>↗</span></a></li><li><small class="hint">先安排关系，再铺明暗</small><a href="https://arxiv.org/abs/2510.15857" target="_blank" rel="noopener noreferrer" lang="en">BLIP3o-NEXT: Next Frontier of Native Image Generation <span>↗</span></a></li></ol></details>
- </article><div class="turn"><a href="07.html"><small>上一讲</small>圆规留下的针孔</a><a href="index.html#c08" title="八讲目录" aria-label="八讲目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></a><a href="index.html#end"><small>合卷 <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h34m-7-6 7 6-7 6"/></svg></small>后记</a></div>
+ <h2>写一段循环，究竟解决了什么</h2>
+<p>回到开头那篇论文，允许 Astra 写程序后，同 GPT Image 1 比，它在文字排版上占了便宜。换成人体结构、材质和光照，自动评审更喜欢图像模型的结果。把比较范围再扩大，整体结构保真度领先的又是 GPT Image 2。这一项和前面的感知比较，用的并非同一组对手。把结果概括成「语言模型比图像模型画得准」，范围就说大了。</p>
+<p>看看 <a class="cite" id="paper-2608-14976" href="https://arxiv.org/abs/2608.14976" title="Benchmarking Frontier Text-to-Image Models on Image-Description Prompts" target="_blank" rel="noopener noreferrer">Benchmarking Frontier Text-to-Image Models</a> 里那间厨房。题目同时规定椅子和凳子各有多少把。只要已经把两类家具认对，在程序里分别循环，确实容易保住数目。但靠墙那把该缩小多少，桌沿会挡住几条椅腿，阳光落在地砖上又反射到哪里，循环本身一件也没回答。</p>
+<p><a class="cite" id="paper-2612-34255" href="https://arxiv.org/abs/2612.34255" title="VS-Code Bench: Evaluating Coding Agents as General-Purpose Visual Problem Solvers" target="_blank" rel="noopener noreferrer">VS-Code Bench</a> 把写程序的能力放进更多视觉任务里。禁止调用预训练模型，Astra 仍能从头写出立体匹配和光流算法，在部分逐像素预测任务上胜过选来比较的专用模型。这里的准确有很实在的来路。两张图都在手边，程序可以在相邻位置搜索同一块纹理，计算它移了多远。凭空画出这块纹理，是另一道题。</p>
+<p>甚至在有标准答案的场合，也得看程序究竟算了什么。那篇论文里，Astra 有一张去噪结果好得出奇。查下来，程序复现了评测时加上去的那份随机噪声，再把它减掉。删掉这一例重算，原先的去噪领先就翻转了。只看分数，我们会把复现出题过程的本领，当成从陌生噪声里恢复照片的本领。</p>
+<h2>能说对的远近，为什么画不对</h2>
+<p>我觉得 <a class="cite" id="paper-2612-14575" href="https://arxiv.org/abs/2612.14575" title="Code-Native Visual Intelligence" target="_blank" rel="noopener noreferrer">Code-Native Visual Intelligence</a> 做的深度实验，最接近这道分界。指着一张图里的两处，直接问哪处更近，模型常常答得对。让同一个模型先画一张用明暗表示远近的深度图，再从图上读取答案，正确率反倒下降。</p>
+<p>一面墙就够麻烦了。墙面深度怎样从左到右变化，程序里也许只写了一个斜率。作者只改了这样一个参数，许多对位置的远近次序同时翻转。逐对回答时，模型可以每回只顾眼前这一对。画整面墙，它写下的同一个数得让各处的答案同时成立。</p>
+<p>画布本身装不下这些细节吗？同样的画布，同样的笔画预算，给一段参考程序看着原图去逼近，照片能还原得很像。这个对照把困难缩小了一点。至少在这些例子里，绘图工具有足够的表达能力。难的是模型怎样选出那组彼此相容的参数。</p>
+<p><a class="cite" id="paper-2510-15857" href="https://arxiv.org/abs/2510.15857" title="BLIP3o-NEXT: Next Frontier of Native Image Generation" target="_blank" rel="noopener noreferrer">BLIP3o-NEXT</a> 走了一条很有意思的路。让自回归模型先处理对象和关系，把生成过程中的隐状态交给扩散模型，后者据此画出像素。作者专门比较了几种传递条件的方式。这也把我带回第一讲的问题。模型已经知道的事情，换一种表征交出去，还剩下多少能用来作画？</p>
+<p>第一讲里，许多只位置不同的猫，逐像素平均，最后只剩一团黄。这一讲，每一格的颜色都答得像那么回事，合起来却未必有一双对得上的眼睛。要让两只眼睛长在同一张脸上，总得有个地方，先把这张脸定下来。</p></div>
+ <details id="sources"><summary>延伸阅读　<small>6 篇论文</small></summary><ol><li><small class="hint">独立像素查询与运行绘图程序的区别</small><a href="https://arxiv.org/abs/2610.19025" target="_blank" rel="noopener noreferrer" lang="en">How Far Can Coding Agents Go in Visual Generation? <span>↗</span></a></li><li><small class="hint">逐行填色与工具编辑的画布尺寸限制</small><a href="https://arxiv.org/abs/2611.20628" target="_blank" rel="noopener noreferrer" lang="en">PixelBench: Evaluating Language Models for Pixel-Art Creation <span>↗</span></a></li><li><small class="hint">复杂提示中的计数与空间关系</small><a href="https://arxiv.org/abs/2608.14976" target="_blank" rel="noopener noreferrer" lang="en">Benchmarking Frontier Text-to-Image Models on Image-Description Prompts <span>↗</span></a></li><li><small class="hint">像素预测的成绩和去噪异常案例</small><a href="https://arxiv.org/abs/2612.34255" target="_blank" rel="noopener noreferrer" lang="en">VS-Code Bench: Evaluating Coding Agents as General-Purpose Visual Problem Solvers <span>↗</span></a></li><li><small class="hint">直接回答深度问题与用程序绘制深度图</small><a href="https://arxiv.org/abs/2612.14575" target="_blank" rel="noopener noreferrer" lang="en">Code-Native Visual Intelligence <span>↗</span></a></li><li><small class="hint">自回归模型如何给扩散模型提供条件</small><a href="https://arxiv.org/abs/2510.15857" target="_blank" rel="noopener noreferrer" lang="en">BLIP3o-NEXT: Next Frontier of Native Image Generation <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="07.html"><small>上一讲</small>代码画图的长处与盲点</a><a href="index.html#c08" title="八讲目录" aria-label="八讲目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></a><a href="index.html#end"><small>合卷 <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h34m-7-6 7 6-7 6"/></svg></small>后记</a></div>
  <dialog><button aria-label="合上画页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><img src="art/08.webp" alt="暮色里，猫回到瓦墙上。对岸灯火初上，映在水里。"><p>暮色里，猫回到瓦墙上。对岸灯火初上，映在水里。</p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v19m-6-6 6 6 6-6"/></svg></a></footer></body></html>

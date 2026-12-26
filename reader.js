@@ -102,7 +102,7 @@ if($('.library')){
   const q=input.value.toLowerCase().trim().split(/\s+/)
   let n=0
   rows.forEach(row=>{
-   const t=row.textContent.toLowerCase()
+   const t=(row.textContent+' '+row.dataset.keywords).toLowerCase()
    row.hidden=!t.includes(select.value)||!q.every(w=>t.includes(w))
    if(!row.hidden)n++
   })
