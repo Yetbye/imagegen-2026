@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圆规留下的针孔 · 用代码画图｜图像生成这一年</title><meta name="description" content="一幅画错在什么地方，能不能指给我看？">
+<meta name="theme-color" content="#faf3e7"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/07.html">
+<meta property="og:title" content="圆规留下的针孔 · 用代码画图｜图像生成这一年"><meta property="og:description" content="一幅画错在什么地方，能不能指给我看？">
+<meta property="og:image" content="https://yetbye.github.io/imagegen-2026/art/07.webp"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/07.html">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
+<body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top" aria-label="Yetbye，回到封面"><img src="mark.svg" alt="">YETBYE</a>
+ <nav><a href="index.html#top">卷首</a><a href="index.html#contents">八讲目录</a><a href="papers.html" >论文索引</a><a href="index.html#end">后记</a></nav>
+ <div class="tools"><button class="size" aria-label="放大正文" aria-pressed="false">文<span>大</span></button>
+ <button class="menu" aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></button></div></header>
+<main id="main">
+ <div class="progress"></div><article>
+ <div class="front"><a href="index.html#c07">图像生成这一年</a><small>第七讲 <i></i> 用代码画图</small><h1>圆规留下的针孔</h1></div>
+ <figure><button title="展开插图" aria-label="展开插图"><img src="art/07.webp" width="828" height="462" alt="砚台旁的纸上，圆规画了一段墨弧，猫爪搭在桌沿。"></button></figure>
+ <div class="prose"><p>圆规在纸上扎了个小孔。墨线画得匀，收笔处恰好接上起笔处。拿去交卷，还是错了。题目要这个圆以原点为心，针尖扎偏了。</p>
+<p>读到那道复分析的画图题，我第一件事便是想找那个针孔。幸好画圆的是一段程序。翻回去找画圆的那一行，圆心写在哪里，白纸黑字。</p>
+<p>这一年我逐渐喜欢让语言模型写几行代码来画图。喜欢的缘故，说来有些扫兴。我想在一幅错画上，留住那个针孔。</p>
+<p>说起来，先得叫这段程序跑得起来。有一份学画的功课，是把一句话写成程序，照程序画一张底稿，再拿底稿去学画成品。起先交来的东西，大半在机器里通不过。练习一阵，这一关就好过了。奇怪的是，往功课里再多添写程序的分量，画倒不见得更好。余下许多日子，还得用来学怎样看待一张未完的画。</p>
+<p>比如请它在一张旧照上换块招牌。把「茶」换成「药」。新交来的照片，药字底下少了一点。不知是它压根儿把字写错了，还是漆面剥落，还是给斜过来的一根树枝挡了。再说一遍，底下添一点。点倒是有了，旁边那家店也跟着换了门脸。</p>
+<p>若中间肯多留一张纸，我就可以先看纸上写的是哪个字。字对，再看用的哪副字体，截取的方框可曾切去下边，招牌斜过去以后，那一点还剩多少地方可落脚。查到哪一处，便停在哪一处。隔壁的门脸不必劳驾。</p>
+<p>也可以把镜子支起来，试试更难的一件事。招牌上的药字，到了镜子里，哪一撇该朝哪边去？让程序照着镜面的位置把光路排好，先画一幅简图，再去着色。倘若镜里镜外仍旧两个一模一样的正字，翻出简图来看，就知道下一回该重摆镜子，还是该请着色的人忍一忍，别见了反字便好心替它扳正。</p>
+<hr>
+<p>我原来把这种画法想得很隆重。等读到一批真拿来改照片的程序，最常见的无非剪下一块，蒙住一块，贴上几个字，再把几层合起来。裁缝铺里的活计。好在剪下来的纸样留得住。今天换字，明天嫌匾太高，再往下挪一挪，昨日那个字还好好地在。</p>
+<p>不过你拿这张相片去看，一眼就看出字是贴的。漆木头上的一横，向阳处发白，挨着钉子有一点锈色。程序写一个颜色，稳稳当当从左铺到右。倒是太齐整了。</p>
+<p>于是把刚才动过的那一小块交还给扩散模型，让它加些噪声，再就着周围的光色慢慢收拾。边界外的旧照尽量别碰。连改几回，才晓得把剪刀落过的地方记下来，有多大的好处。</p>
+<p>我想给这一道工序定个规矩。收拾完了，得把那一点重新数过。纸样上有，和招牌上有，是两次验收。</p>
+<p>做图表的人在这件事上尤其认真。图上该有哪些东西，哪一处文字有凭有据，先写妥。独有各件摆放的坐标，特地空下来，留给排版的程序去算。这样一来，横竖容易排齐。可是原稿漏下的一件东西，居中居得再好，也不会自己回来。反倒是省下几件难摆的，整张图看着格外干净。</p>
+<p>所以我也有点怕那一声「干净」。</p>
+<hr>
+<p>有个模型，给人画图表的底稿，画得颇好。再把底稿送回去，请它自己过目。许多原已合用的，它嫌太过简陋，亲手退了回去。另一些图，交给负责润色的模型，图上原为标明位置画的彩色框线，竟也给它老老实实描进了成品。</p>
+<p>我在这里才想起，当初请模型写程序，原是看中电脑照章办事的脾气。到头来，草稿该怎样读，什么该留下，什么时候该收手，桩桩又都请回一双眼睛来做主。</p>
+<p>还有一张画，电视机搁在斑马背上。</p>
+<p>看文字，谁在上，谁在下，清清楚楚。依着这点关系把地方分配完毕，斑马竟得驮着一台电视。要是先容画图的模型随手画一幅，看看这两件东西在什么场合可以同框，事情就有转机。可把这张草图原样递下去，又会把它画错的地方一并递下去。得有人看过，拣出可用的安排，重新用程序写一遍。</p>
+<p>我喜欢在这里把动笔的次序倒过来。先看了一眼画，才知道该给程序添哪几条规矩。好比只量过书桌的长宽，排得下砚台、笔洗和一盏灯。待到真坐下来磨墨，才晓得右肘还要占去好大一块。</p>
+<p>倘若是用来讲数学的图，这一眼又须看得更细。曾有一道题要画曼德勃罗集。交来的图，中间一块圆盘，外面套了厚环。远看黑压压一团，颇有印象中那幅画的气势。凑近去看，边沿那些越放大越有东西可看的所在，统统抹平了。程序从头运行到尾，一声不响。把纸翻来覆去看了几遍，连个报错的记号也没有。电脑只答应替你画圆，哪里答应替你读题。</p>
+<p>我仍愿意收下那段程序。明天上课，先把它画的圆放大，问一问学生，往里再走一步，照理应当看见什么？</p>
+<p>纸上那个小孔很浅。把纸翻过来，用指肚一摸，倒比正面清楚。</p></div>
+ <details id="sources"><summary>延伸阅读　<small>8 篇论文</small></summary><ol><li><small class="hint">从写出程序到学会看底稿</small><a href="https://arxiv.org/abs/2603.08652" target="_blank" rel="noopener noreferrer" lang="en">CoCo: Code as CoT for Text-to-Image Preview and Rare Concept Generation <span>↗</span></a></li><li><small class="hint">先排好光路，再去着色</small><a href="https://arxiv.org/abs/2605.30248" target="_blank" rel="noopener noreferrer" lang="en">GenClaw: Code-Driven Agentic Image Generation <span>↗</span></a></li><li><small class="hint">延伸 · 程序与图像模型各擅长什么</small><a href="https://arxiv.org/abs/2612.18142" target="_blank" rel="noopener noreferrer" lang="en">GenByCode: Can Coding Agents Do the Job of Image Generation Models? <span>↗</span></a></li><li><small class="hint">给自己的底稿打分</small><a href="https://arxiv.org/abs/2612.06940" target="_blank" rel="noopener noreferrer" lang="en">Code-As-Policy Towards Agentic Generative Intelligence <span>↗</span></a></li><li><small class="hint">电视机与斑马</small><a href="https://arxiv.org/abs/2612.32791" target="_blank" rel="noopener noreferrer" lang="en">Look Before You Code: Visual Priors for Agentic Image Generation <span>↗</span></a></li><li><small class="hint">换掉招牌，留下旧照</small><a href="https://arxiv.org/abs/2612.17346" target="_blank" rel="noopener noreferrer" lang="en">Code as Pixels: Language Model Programs for Better Image Diffusion <span>↗</span></a></li><li><small class="hint">空下坐标，交给程序排版</small><a href="https://arxiv.org/abs/2612.02439" target="_blank" rel="noopener noreferrer" lang="en">Agent2Figure: Evidence-Grounded Scientific Figure Generation via Geometry Compilation to Editable Vectors <span>↗</span></a></li><li><small class="hint">圆心偏了，程序却没有报错</small><a href="https://arxiv.org/abs/2610.12954" target="_blank" rel="noopener noreferrer" lang="en">MathVis: Can AI Reason through Drawing? A Benchmark for Mathematical Figure Generation <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="06.html"><small>上一讲</small>画一碗苹果</a><a href="index.html#c07" title="八讲目录" aria-label="八讲目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></a><a href="08.html"><small>下一讲 <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h34m-7-6 7 6-7 6"/></svg></small>对岸亮了一盏灯</a></div>
+ <dialog><button aria-label="合上画页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><img src="art/07.webp" alt="砚台旁的纸上，圆规画了一段墨弧，猫爪搭在桌沿。"><p>砚台旁的纸上，圆规画了一段墨弧，猫爪搭在桌沿。</p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v19m-6-6 6 6 6-6"/></svg></a></footer></body></html>
