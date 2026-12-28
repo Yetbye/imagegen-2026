@@ -202,12 +202,27 @@ details a:target{background:#efdeca;scroll-margin-top:30vh}
 .lesson output,.lesson small{display:block;max-width:30em;margin:1em auto 0;text-align:center;line-height:1.65}
 .lesson small{font-size:13px;letter-spacing:.02em}
 #two-means g{transform:translate(var(--dx),var(--dy))}
-#two-means .mean-ring,#souvenir.bare .mat,#souvenir.blank .castle{opacity:0}
+#two-means .mean-ring{opacity:0}
 #two-means[data-mode="1"] g{transform:translate(0,0)}
 #two-means[data-mode="1"] .mean-ring{opacity:1}
 #two-means[data-mode="2"] g{transform:translate(var(--product),var(--row))}
-#souvenir .castle{transform-origin:160px 75px}
-#souvenir.bare .castle{transform:scale(1.4)}
+#parts svg{max-width:220px}
+#parts[data-mode="1"] rect{fill:var(--part)}
+#parts[data-mode="2"] rect{fill:var(--fine)}
+#flow svg,#light svg,#preview svg{width:100%;max-width:530px}
+#preview{--mult:3}
+#preview[data-mode="1"]{--mult:2}
+#preview[data-mode="2"]{--mult:1}
+#preview .estimate{transform:translateX(calc(34px * var(--mult)))}
+#preview g:nth-of-type(2) .estimate{transform:translateX(calc(102px * var(--mult)))}
+@media(prefers-reduced-motion:no-preference){#preview .estimate{transition:transform .55s}}
+#flow[data-mode="1"] .cloud{transform:scale(.70710678)}
+#flow[data-mode="1"] g:nth-child(2) .cloud{transform:scale(.5)}
+#flow[data-mode="2"] g:nth-child(2) .cloud{transform:scale(0)}
+#light .shadow{transform:translateX(var(--start))}
+#light[data-mode="1"] .shadow{transform:translateX(var(--end))}
+.lesson .switch{flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){#parts rect{transition:fill .45s}}
 @media(prefers-reduced-motion:no-preference){.lesson g,.lesson .mean-ring{transition:transform .6s ease,opacity .4s}}
 .library li div a{color:var(--red)}
 .library li div a:hover{text-decoration:underline}

@@ -105,20 +105,10 @@ if($('.prose')){
  document.fonts.ready.then(jump)
  for(const box of $$('.lesson')){
   const buttons=[...box.querySelectorAll('button')]
-  const on=b=>b.getAttribute('aria-pressed')==='true'
   buttons.forEach((button,i)=>button.onclick=()=>{
-   let index=i
-   if(box.id==='two-means'){
-    buttons.forEach(b=>b.setAttribute('aria-pressed',b===button))
-    box.dataset.mode=i
-   }else{
-    button.setAttribute('aria-pressed',!on(button))
-    const [castle,mat]=buttons.map(on)
-    box.classList.toggle('blank',!castle)
-    box.classList.toggle('bare',!mat)
-    index=castle?(mat?1:0):(mat?2:3)
-   }
-   box.querySelectorAll('output span').forEach((v,j)=>v.hidden=j!==index)
+   buttons.forEach(b=>b.setAttribute('aria-pressed',b===button))
+   box.dataset.mode=i
+   box.querySelectorAll('output span').forEach((v,j)=>v.hidden=j!==i)
   })
  }
 }

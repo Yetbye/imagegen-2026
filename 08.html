@@ -14,28 +14,28 @@
 <main id="main">
  <div class="progress"></div><article>
  <div class="front"><a href="index.html#c08">图像生成这一年</a><small>第八讲 <i></i> 大模型的像素生成能力</small><h1>一次只问一个像素，能拼出一张脸吗？</h1></div>
- <div class="prose"><p>画《蒙娜丽莎》。只许报一个像素的颜色。给定画布大小和横纵坐标，答完就关掉会话。隔壁那个像素，另开一次，谁也看不到谁的答案。</p>
+ <div class="prose"><p>先问画幅中央偏左那一格是什么颜色。关掉会话。再往右挪一个像素，另开一次，把画幅的大小和画名重新报一遍。上一格是深是浅，这一格无从知道。</p>
 <p><a class="cite" id="paper-2610-19025" href="https://arxiv.org/abs/2610.19025" title="How Far Can Coding Agents Go in Visual Generation?" target="_blank" rel="noopener noreferrer">How Far Can Coding Agents Go in Visual Generation?</a> 里有一幅小号的《蒙娜丽莎》，就是这样问了 16,384 次拼成的。把答案按地址填回去，暗头发中间有一团浅色的椭圆，下面一大片深色的衣服，该放手的地方又亮了一块。画的是谁，退远些比凑近看容易认。</p>
-<p>这里有个便宜。《蒙娜丽莎》只消报上姓名，连手放在哪儿差不多都定了。论文还试了海上落日、红苹果和一个和平标志。我想给那幅落日换道题，专找一处光凭题目定不下来的地方。</p>
-<h2>一根柳条要穿过多少格</h2>
-<p>把太阳换成月亮，挂在画幅正中。各格只要知道自己离中心有多远，再对月亮画多大有个差不多的约定，明暗就能接上。现在添一句，月前垂下一根柳条。</p>
-<p>柳条从左上角探下来也好，从右上角也好，准它任选一处。一旦动笔，上一行从左边下来，下一行就不能从右边接。单独去问下一行那一格，题目里没有写刚才选了左边。</p>
-<p>把题再收紧些。只准画在左右两条细线中的一条上，抛一回硬币决定画哪条。从整幅画看，要么左边有一根完整的柳条，要么右边有。换个规矩，叫每一行各抛一回。挑任意一格来验，着墨的机会跟先前完全相同。合起来看，两边几乎总是断的。</p>
-<p>这笔账指出了单像素实验还缺哪一道题。头发和脸的位置能对上，说明各次回答里有相当一致的安排。要试它们能不能共同做一个临时决定，得让题目容许不止一种安排，还得把原先没约好的那一处单独挑出来验。</p>
+<p>《蒙娜丽莎》有一点特别。只消报上姓名，连两只手搁在哪里，差不多也定了。论文另试过海上落日、红苹果和一个和平标志。要接着做，我会留那片海。</p>
+<h2>月亮前的一根柳条</h2>
+<p>天黑了，把太阳换成月亮，挂在正中。圆心和半径给定，随便问到哪一格，量一量离圆心有多远，月亮就能画得极圆。现在添一句，月前垂下一根柳条。</p>
+<p>上头几片叶子挨着，月光遮得严，底下有两片分开了，从缝里漏出一点白。若只看一格，这些白处同背景毫无分别。退后再看，白处的形状也由柳叶长在哪里决定。</p>
+<p>第六讲那只苹果，光落在哪边，影子便知道往哪里去。这里还多了一道为难。即使把「从左上角垂下来」告诉每一个位置，挪开一片叶子，底下该露出多少月亮，依旧需要各处照着同一根枝条来算。</p>
+<p>所以那幅拼出来的《蒙娜丽莎》，我最想验的地方恰巧很小。挑嘴角的一段细线，问一遍。接着只改一个条件，让她笑得再明显些。两次都把整幅图逐格问完，看看哪些地方随着这句话动了。画一张人尽皆知的脸，熟悉本身就能给许多散开的答案指路。多出的这一点笑意，画册上没有现成的位置。</p>
  <figure><button title="展开插图" aria-label="展开插图"><img src="art/08.webp" width="828" height="462" alt="暮色里，猫回到瓦墙上。对岸灯火初上，映在水里。"></button></figure>
- <h2>先把这回选的左边记下来</h2>
-<p>给程序一个变量，硬币只抛一回，往下每一行都来读它。要把整根柳条挪到右边，也只改一个地方。把这点方便用到实际作画上，连看图的办法都会变。</p>
+ <h2>把刚画过的东西找回来</h2>
+<p>常用绘图程序的人，画完柳条，路径往往还留着。过几天重开文件，牵动一处控制点，连那条夹在叶间的月光也跟着变了。把画存成一张位图，再交给另一个人改，月光和纸白已经落在同一层上。</p>
 <p><a class="cite" id="paper-2611-20628" href="https://arxiv.org/abs/2611.20628" title="PixelBench: Evaluating Language Models for Pixel-Art Creation" target="_blank" rel="noopener noreferrer">PixelBench</a> 里有一段改像素画的记录。模型动手前先写程序把画放大，把各色列成调色板，又印成字符矩阵。一件衣服原来占了许多格，若袖口恰好独占一种颜色，改调色板里的一项，两个袖口就能一道换色。若连鞋子也用了这个颜色，改完还得低头看一眼脚。</p>
 <p>论文另让模型一次写完调色板和每一行像素，途中看不到成品，也没有第二回。画布越大，这种写法越吃力。这里一并拿走了重看的机会，也增加了写完答案要花的篇幅。幸好还有一次只关掉看图的实验。拿 Astra 来说，从白纸起稿，关掉以后损失不大。接手旁人的像素画来改，成绩才掉得厉害。自己画的袖口，可以沿着刚写的程序找回去。别人交来一排格子，连哪些格子归袖口，都得先辨一遍。</p>
-<p>有些题连硬币也替你抛好了。<a class="cite" id="paper-2608-14976" href="https://arxiv.org/abs/2608.14976" title="Benchmarking Frontier Text-to-Image Models on Image-Description Prompts" target="_blank" rel="noopener noreferrer">Benchmarking Frontier Text-to-Image Models</a> 里一间厨房，椅子几把，凳子几把，分别写在要求里。两类家具各写一个循环，数目好办。靠墙那把该比眼前这把小多少，椅腿在哪儿被桌沿挡住，得另有一份全屋共用的远近安排。</p>
+<p><a class="cite" id="paper-2608-14976" href="https://arxiv.org/abs/2608.14976" title="Benchmarking Frontier Text-to-Image Models on Image-Description Prompts" target="_blank" rel="noopener noreferrer">Benchmarking Frontier Text-to-Image Models</a> 里一间厨房，椅子几把，凳子几把，分别写在要求里。两类家具各写一个循环，数目好办。靠墙那把该比眼前这把小多少，椅腿在哪儿被桌沿挡住，得另有一份全屋共用的远近安排。</p>
 <h2>一面墙错得整整齐齐</h2>
 <p><a class="cite" id="paper-2612-14575" href="https://arxiv.org/abs/2612.14575" title="Code-Native Visual Intelligence" target="_blank" rel="noopener noreferrer">Code-Native Visual Intelligence</a> 把远近单独拿出来考。给模型看照片，指着两处问哪里近，答得颇准。让同一个模型先画一张以明暗表示深浅的图，再照图读出这两处的远近，成绩反而掉了。</p>
 <p>研究者干脆把答案告诉它。在一组小实验里，选定几个点，把两两之间的正确次序都交给画图的模型。画完再从图上读，交代过的点对全对了。把考题往旁边挪一挪，问那些没交代过的点对，补完以后正确率只多了 0.6 个百分点。</p>
 <p>告诉它窗框比门把手远，并没交代窗框旁边那堵墙怎样斜着伸进屋里。另有一组室内照片，先给程序勾出近似平面的区域，再添上每块区域中心的远近和沿两个方向变化的斜率。对 Astra，后头这几笔相当管用。补一个点的答案，改的是那一道题。给对斜率，整排没问过的点也有了着落。</p>
-<p>作者还试过直接改存下来的程序。只动一处表面的斜率，许多对点的远近次序就跟着翻了个个儿。前面改一个变量，整根柳条一起挪。到这里，也只错一个变量，整面墙一起错。</p>
+<p>作者还试过直接改存下来的程序。只动一处表面的斜率，许多对点的远近次序就跟着翻了个个儿。能牵一处就让整根柳条一起挪的那点方便，落到一面墙上，也会让它错得整整齐齐。</p>
 <p>有两张照片时，倒有机会把这种猜测换成测量。<a class="cite" id="paper-2612-34255" href="https://arxiv.org/abs/2612.34255" title="VS-Code Bench: Evaluating Coding Agents as General-Purpose Visual Problem Solvers" target="_blank" rel="noopener noreferrer">VS-Code Bench</a> 里，模型可以自己写立体匹配程序，去另一张照片里找同一块纹理。看它横移了多少，就有了判断远近的依据。单张照片没有这份方便。要是把第二张照片盖住，同一段搜索程序连往哪儿找都不知道。</p>
-<p>第一讲拿许多猫的照片逐格平均。左边的耳朵时有时无，平均下来，一片灰。柳条这道题，让每一行各抛一回硬币，落在纸上的墨倒是黑的，线却断了。两种错法，单查一格都能说出道理。</p>
-<p>下回再出那幅月夜，我会在题目末尾添一行很短的字，「柳条起于左边」。前后各画一批。若这一行字能把断处接好，就知道先前少给了什么。若还接不好，再往下查它究竟会不会画一条连续的线。</p></div>
+<p>天快黑的时候，对岸的屋子先是一片灰。一盏灯亮了，水里跟着多出一痕断断续续的光。把那盏灯涂去，底下那一痕便没了来处。</p>
+<p>第一讲里，猫耳朵在每张照片上都很清楚，合起来一平均，耳朵没了。走到这里，已经可以把每一格都画得很清楚。偏在关掉对岸一盏灯的时候，才知道这一格水色，和远处哪一扇窗户原是一笔。</p></div>
  <details id="sources"><summary>延伸阅读　<small>6 篇论文</small></summary><ol><li><small class="hint">图 8 · 各像素在独立会话中作答</small><a href="https://arxiv.org/abs/2610.19025" target="_blank" rel="noopener noreferrer" lang="en">How Far Can Coding Agents Go in Visual Generation? <span>↗</span></a></li><li><small class="hint">附录 J.2 · 逐行报色和使用工具的画布大小限制</small><a href="https://arxiv.org/abs/2611.20628" target="_blank" rel="noopener noreferrer" lang="en">PixelBench: Evaluating Language Models for Pixel-Art Creation <span>↗</span></a></li><li><small class="hint">复杂提示中的计数与空间关系</small><a href="https://arxiv.org/abs/2608.14976" target="_blank" rel="noopener noreferrer" lang="en">Benchmarking Frontier Text-to-Image Models on Image-Description Prompts <span>↗</span></a></li><li><small class="hint">深度实验 · 先给出点对答案，再考没提示过的点</small><a href="https://arxiv.org/abs/2612.14575" target="_blank" rel="noopener noreferrer" lang="en">Code-Native Visual Intelligence <span>↗</span></a></li><li><small class="hint">表 54 · 从左右两幅图匹配同一处纹理</small><a href="https://arxiv.org/abs/2612.34255" target="_blank" rel="noopener noreferrer" lang="en">VS-Code Bench: Evaluating Coding Agents as General-Purpose Visual Problem Solvers <span>↗</span></a></li><li><small class="hint">补读 · 自回归模型如何给扩散模型提供条件</small><a id="paper-2510-15857" href="https://arxiv.org/abs/2510.15857" target="_blank" rel="noopener noreferrer" lang="en">BLIP3o-NEXT: Next Frontier of Native Image Generation <span>↗</span></a></li></ol></details>
  </article><div class="turn"><a href="07.html"><small>上一讲</small>程序画的圆，圆心归谁管？</a><a href="index.html#c08" title="八讲目录" aria-label="八讲目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></a><a href="index.html#end"><small>合卷 <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h34m-7-6 7 6-7 6"/></svg></small>后记</a></div>
  <dialog><button aria-label="合上画页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><img src="art/08.webp" alt="暮色里，猫回到瓦墙上。对岸灯火初上，映在水里。"><p>暮色里，猫回到瓦墙上。对岸灯火初上，映在水里。</p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v19m-6-6 6 6 6-6"/></svg></a></footer></body></html>
