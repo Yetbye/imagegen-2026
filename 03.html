@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>从识别年龄到让一张脸变老 · 表征结构分析｜图像生成这一年</title><meta name="description" content="能从中间层读出年龄，能让同一张脸慢慢变老，能解释它为什么变老，这几件事相差多远？">
+<title>城堡画得很好，杯垫呢？ · 概念压制与图像编辑｜图像生成这一年</title><meta name="description" content="请模型画一块印着新天鹅堡的杯垫，画面里只剩城堡。再把城堡抹掉，衡量概念压制的分数也会降下来。">
 <meta name="theme-color" content="#faf3e7"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/03.html">
-<meta property="og:title" content="从识别年龄到让一张脸变老 · 表征结构分析｜图像生成这一年"><meta property="og:description" content="能从中间层读出年龄，能让同一张脸慢慢变老，能解释它为什么变老，这几件事相差多远？">
-<meta property="og:image" content="https://yetbye.github.io/imagegen-2026/art/03.webp"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/03.html">
+<meta property="og:title" content="城堡画得很好，杯垫呢？ · 概念压制与图像编辑｜图像生成这一年"><meta property="og:description" content="请模型画一块印着新天鹅堡的杯垫，画面里只剩城堡。再把城堡抹掉，衡量概念压制的分数也会降下来。">
+<meta property="og:image" content="https://yetbye.github.io/imagegen-2026/art/coaster.webp"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/03.html">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
 <body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top" aria-label="Yetbye，回到封面"><img src="mark.svg" alt="">YETBYE</a>
@@ -13,28 +13,54 @@
  <button class="menu" aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></button></div></header>
 <main id="main">
  <div class="progress"></div><article>
- <div class="front"><a href="index.html#c03">图像生成这一年</a><small>第三讲 <i></i> 表征结构分析</small><h1>从识别年龄到让一张脸变老</h1></div>
- <div class="prose"><p>想知道一个扩散模型有没有学会「年龄」，你会怎么做？最省事的办法是拿一批知道年龄的人像，从模型中间层取出特征，训练一个简单的分类器去猜年龄段。猜得准，说明特征里留着这条信息。接下来的问题才有意思。能不能沿着分类器找到的方向挪一点，让人老几岁，还是原来那个人？</p>
-<p>这两个实验有时会给出截然不同的印象。<a class="cite" id="paper-2512-20963" href="https://arxiv.org/abs/2512.20963" title="Generalization of Diffusion Models Arises with a Balanced Representation Space" target="_blank" rel="noopener noreferrer">Balanced Representation Space</a> 给一组人像施加同样的「变老」干预，逐渐加大强度。有些脸一点点变老。有些起初几乎不动，推过某个阈值，整张脸突然变样。后一种反应更多地出现在模型记住了训练样本的情形里。</p>
-<p>单看成片，背下来的那张脸颇能骗人。要它多老几岁，才看出模型在这张脸附近还有多少变化的余地。</p>
-<h2>怎么知道你改的是年龄</h2>
-<p>这项工作先观察到，记忆样本的激活往往集中在少数维度上，个别数值特别高。算一下中间特征的标准差，就有助于判断一幅图有没有被记住。我更愿意把那排逐渐变老的人像同这个统计量放在一起看。一个告诉你特征分布长什么样，一个告诉你这种差别在使用中会有什么后果。至于激活分得更均匀能不能让大模型少背图，还需要单独证明。</p>
-<p>连「变老」这个方向本身也值得怀疑。假设你收集到的老人大多戴眼镜，年轻人大多没戴。两组特征均值一减，你得到的方向里，难免有一副眼镜。</p>
-<p><a class="cite" id="paper-2511-13750" href="https://arxiv.org/abs/2511.13750" title="SCALEX: Scalable Concept and Latent Exploration for Diffusion Models" target="_blank" rel="noopener noreferrer">SCALEX</a> 检查性别方向时，用了一个很方便的办法。意思尽量不动，把提示里的名词换成代词、称谓或人名，再各自求一遍差。几种措辞找到的方向相当接近，换成人名和称谓时却弱一些。想想中文里「建国」和「梓涵」给你的年龄印象，就知道只凭名字做实验会混进多少别的东西。</p>
-<p>我觉得这类重复比起一个漂亮的分类准确率更有用。既然声称找到了一个概念，至少要经得起换个说法。再往前一步，若把它用于编辑，还得经得起换一张脸。</p>
-<p><a class="cite" id="paper-2601-15441" href="https://arxiv.org/abs/2601.15441" title="CASL: Concept-Aligned Sparse Latents for Interpreting Diffusion Models" target="_blank" rel="noopener noreferrer">CASL</a> 用少量属性标注，引导稀疏自编码器把人脸特征拆成每次只有少数维度活跃的表示。找出和某个属性关系最紧的一维，单独拨动它。这里最容易漏掉的对照是把原图反演回扩散过程，再原样生成一遍。什么都不拨，属性评价也会变。真正能归给那个方向的效果，要同这张往返过的图比。</p>
-<p>只改一个属性时，身份保留得不错。几个方向一起动，精度又降了。你找到了让人微笑的办法，离随心所欲地安排一张苍老的笑脸，还差各个方向之间如何相互影响这一段。</p>
- <figure><button title="展开插图" aria-label="展开插图"><img src="art/03.webp" width="828" height="462" alt="猫俯身看水里的倒影，一片叶子将落未落。"></button></figure>
- <h2>看见一个词消失，能把它救回来吗</h2>
-<p>把人脸换成一句包含多件物体的提示，同样的区别就更显眼了。<a class="cite" id="paper-2512-20666" href="https://arxiv.org/abs/2512.20666" title="Dominant vs. Dominated: Concept-Level Generative Collapse in Diffusion Models" target="_blank" rel="noopener noreferrer">Dominant vs. Dominated</a> 研究的是，为什么图里常有一个概念压过另一个。沿着去噪过程往回查，被压住的那个词在开头几步，分到的注意力就迅速衰减了。</p>
-<p>如果原因全在这里，趁早把弱词的注意力抬高，把强词压低，图里少掉的东西就该回来了。作者试过，改善有限。反而是往前追到训练数据，自己构造概念，逐渐减少同一概念下训练图的变化，得到了清楚得多的趋势。样本越同质，该概念越容易支配画面。</p>
-<p>在这篇里，注意力图很适合回答「什么时候开始出错」。若问「在哪儿动手最有效」，我的选择会变。我想先看进到这一层之前，模型手里还剩下什么信息。</p>
-<p><a class="cite" id="paper-2605-20708" href="https://arxiv.org/abs/2605.20708" title="Rethinking Cross-Layer Information Routing in Diffusion Transformers" target="_blank" rel="noopener noreferrer">Rethinking Cross-Layer Information Routing</a> 给了一个查法。深层网络一路累加早先各层传来的特征。给每个来源乘上一个初值为一的系数，原来的计算丝毫不变。再看损失对这些系数的梯度，就能估计此刻如果略微增减某一层的贡献，会有多大影响。结果随去噪时间改变。在一张注意力图上显得格外醒目的地方，未必一直是最值得改动的地方。</p>
-<h2>结构是谁安排的</h2>
-<p>读到这里，我对两个看似相近的实验有了不同的兴趣。<a class="cite" id="paper-2602-22122" href="https://arxiv.org/abs/2602.22122" title="Probing the Geometry of Diffusion Models with the String Method" target="_blank" rel="noopener noreferrer">String Method</a> 固定两端的图，在模型给出的概率分布里寻找连接它们的路径。两头明明都是海狸，过分追求高概率密度，中途却出现了一幅近乎单色的图。改变寻找路径的办法，沿途又像照片了。你在中间看见什么，还取决于你怎么找。</p>
-<p>高维空间里，单个点的概率密度很高，和大部分样本会出现在这一带，是两回事。后者还取决于这一带占了多大体积。找一条尽可能经过高密度点的路，就有机会走进真图平常很少光顾的地方。</p>
-<p>如果目的很明确，就是要改一块地方，为什么不在训练时把这块地方单独留出来？<a class="cite" id="paper-2606-22527" href="https://arxiv.org/abs/2606.22527" title="Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories" target="_blank" rel="noopener noreferrer">Trajectory Forcing</a> 先把视觉特征聚成从物体到部件的层级，再要求模型按这个次序画。于是可以直接量，替换一个部件，没动过的地方被牵连多少。</p>
-<p>我会把后一个实验归到设计里。模型能按人指定的层级作画，是一项很好的编辑能力。至于一个从没受过这种训练的模型，画人脸时会不会先决定年龄，再补眼角的皱纹，那排慢慢变老的照片还没有回答。</p></div>
- <details id="sources"><summary>延伸阅读　<small>7 篇论文</small></summary><ol><li><small class="hint">记忆样本在年龄干预下的阈值效应</small><a href="https://arxiv.org/abs/2512.20963" target="_blank" rel="noopener noreferrer" lang="en">Generalization of Diffusion Models Arises with a Balanced Representation Space <span>↗</span></a></li><li><small class="hint">概念方向能否经得住提示改写</small><a href="https://arxiv.org/abs/2511.13750" target="_blank" rel="noopener noreferrer" lang="en">SCALEX: Scalable Concept and Latent Exploration for Diffusion Models <span>↗</span></a></li><li><small class="hint">只做反演和重建，测量编辑前的漂移</small><a href="https://arxiv.org/abs/2601.15441" target="_blank" rel="noopener noreferrer" lang="en">CASL: Concept-Aligned Sparse Latents for Interpreting Diffusion Models <span>↗</span></a></li><li><small class="hint">训练数据多样性和生成时的注意力竞争</small><a href="https://arxiv.org/abs/2512.20666" target="_blank" rel="noopener noreferrer" lang="en">Dominant vs. Dominated: Concept-Level Generative Collapse in Diffusion Models <span>↗</span></a></li><li><small class="hint">用梯度估计跨层信息的局部影响</small><a href="https://arxiv.org/abs/2605.20708" target="_blank" rel="noopener noreferrer" lang="en">Rethinking Cross-Layer Information Routing in Diffusion Transformers <span>↗</span></a></li><li><small class="hint">高概率密度路径为什么会经过不典型的图</small><a href="https://arxiv.org/abs/2602.22122" target="_blank" rel="noopener noreferrer" lang="en">Probing the Geometry of Diffusion Models with the String Method <span>↗</span></a></li><li><small class="hint">将物体和部件层级设为显式生成目标</small><a href="https://arxiv.org/abs/2606.22527" target="_blank" rel="noopener noreferrer" lang="en">Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories <span>↗</span></a></li></ol></details>
- </article><div class="turn"><a href="02.html"><small>上一讲</small>重建更准，生成为什么反而变差？</a><a href="index.html#c03" title="八讲目录" aria-label="八讲目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></a><a href="04.html"><small>下一讲 <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h34m-7-6 7 6-7 6"/></svg></small>一步生成里的时间</a></div>
- <dialog><button aria-label="合上画页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><img src="art/03.webp" alt="猫俯身看水里的倒影，一片叶子将落未落。"><p>猫俯身看水里的倒影，一片叶子将落未落。</p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v19m-6-6 6 6 6-6"/></svg></a></footer></body></html>
+ <div class="front"><a href="index.html#c03">图像生成这一年</a><small>第三讲 <i></i> 概念压制与图像编辑</small><h1>城堡画得很好，杯垫呢？</h1></div>
+ <div class="prose"><p>纪念品店里有一种杯垫，软木底，面上印一张当地的风景照。拿一张新天鹅堡的照片，裁圆，缩小，垫在杯子底下。做这件事，印刷厂比扩散模型可靠。</p>
+<p><a class="cite" id="paper-2512-20666" href="https://arxiv.org/abs/2512.20666" title="Dominant vs. Dominated: Concept-Level Generative Collapse in Diffusion Models" target="_blank" rel="noopener noreferrer">Dominant vs. Dominated</a> 给 Stable Diffusion 的提示很短，只有「Neuschwanstein Castle coaster」。换几个随机种子，白墙、尖塔、远山都画得像模像样，杯垫却很少出现。</p>
+<p>英文原句没写「印在上面」，coaster 还可以作别的解释。先别急着考模型懂不懂纪念品。就照论文给自己出的那道更宽松的题，城堡和杯垫，画上各能不能找到？连这一步，模型也常常只做到一半。</p>
+<p>论文把这种现象叫作概念压制。一个词在画面里消失，能不能从模型内部找到它是在哪一步丢的，再从那里把它补回来？</p>
+<h2>城堡为什么总要占满整张纸</h2>
+<p>把「一座城堡」换成「新天鹅堡」，画面里顿时多了许多着落。什么颜色的墙，塔顶什么形状，大致从哪边能望见山。把「一件日用品」换成「杯垫」，剩下的选择依旧很多。圆的、方的，软木的、瓷的，印什么都行。</p>
+<p>作者从训练资料里挑出这两类图来看，恰好是这种分别。城堡照片连取景都相似。要做成纪念品，得把原来铺满画面的风景缩成一小片表面纹样。模型认得这座城堡，和它愿意把城堡缩到一只茶杯底下，相差了整整一次重新构图。</p>
+<p>这是我读那些样例时的猜想。光凭几张城堡照，连究竟是不是英文措辞惹的祸都难说。要排除措辞的影响，可以借 <a class="cite" id="paper-2511-13750" href="https://arxiv.org/abs/2511.13750" title="SCALEX: Scalable Concept and Latent Exploration for Diffusion Models" target="_blank" rel="noopener noreferrer">SCALEX</a> 里那种麻烦的做法。他们研究性别偏差，把提示中的性别分别用名词、代词、名字、称谓表达。几种说法量出的偏差大致一致，用称谓时，相关性就弱一些。杯垫这道题也值得把短语展开成「印有城堡图案的软木杯垫」，单独试一遍。</p>
+<p>提示可以改写。要把照片相似这件事单独拿出来试，得自己教模型认一座城堡。</p>
+<p>《Dominant vs. Dominated》的作者从新天鹅堡照片里选出几套，张数配齐，有一套彼此很像，另一些把相似的限制逐渐放宽。给城堡另取代号，冻结文本编码器，只微调画图的网络。教完分别拿去跟别的东西配对，连词序也颠倒过来再试。总体看，训练照片越相似，学到的概念越容易独占画面。山和竞技场也出现了相近的趋势。</p>
+<p>单看原来的照片，相似和数量总是缠在一起。也许模型见过太多次这座城堡，也许每次见到的都是同一个角度。把张数配齐，后一种解释才有了独立的证据。至于开头那张图，杯垫究竟在什么时候丢了，还得把采样过程拆开看。</p>
+ <figure><button title="展开插图" aria-label="展开插图"><img src="art/coaster.webp" width="828" height="462" alt="搪瓷杯挪到一旁，橘猫俯身闻圆杯垫。新天鹅堡印在杯垫上。"></button></figure>
+ <h2>词被看见了，画面里未必有它的位置</h2>
+<p>扩散模型画图时，各个位置会分别从提示词里取信息。把某个位置给各个词的权重摊开，就有了交叉注意力图。早期去噪时，画面还很粗，强势词已经在一些层里占了很大份额，弱势词的份额很快掉下去。此时离画出第一块软木的纹理还早得很。</p>
+<p>这里最容易做错的诊断，是把最早看见异常的地方当成最适合修理的地方。</p>
+<p>想象一个排版工拿到两样材料，一张风景照，一张杯垫的产品照。拿红笔把「杯垫」圈得再重，和在版心先给它留出一个圆，是两件不同的事。前者加重了一个词的分量，后者规定了这个词在画上管哪里。注意力权重改起来很方便，恰好容易让人漏看后一个要求。</p>
+<p>作者真动了那支红笔。在一批双概念提示上，趁早压低强词、抬高弱词，合起来做，比只动一边好些，压制现象却只缓解了一部分。他们还逐个削弱注意力头，也就是同一层里并行读取提示的几组计算。多关掉几个，有时等来的只是画面坏了。</p>
+<p>同一篇论文还拿另一种毛病作了对照。有些提示，无论换多少份噪声，总能把某一张训练照画回来。关掉某些注意力头，常能打断这种复现。杯垫这道题麻烦些。城堡可以换着花样画，杯垫却照旧缺席。把模型背熟的那一张照片忘掉，也未必腾得出地方来。</p>
+<h2>把城堡也擦掉，分数会更好看</h2>
+<p>还得回头查一遍，「缓解」是怎么算的。</p>
+<p>作者请视觉语言模型回答一组是非题，几道问城堡，几道问杯垫。把「看见城堡」的回答比例，乘上「没看见杯垫」的回答比例，写成百分数，就是论文里的 DvD 分数。单有城堡，得分很高。两样都有，分数降下去。</p>
+<p>假定判图器每次都答对。现在把纸翻到背面。白纸一张。没看见城堡，前一项归零，乘积也归零。跟印得最漂亮的那块杯垫同分。</p>
+<aside class="lesson bare" id="souvenir" aria-label="概念压制分数的演算">
+<div class="lesson-title">只看有无，怎样评分？</div>
+<svg viewBox="0 0 320 153" role="img" aria-label="城堡与杯垫的组合示意">
+<g class="mat" stroke="#785638" stroke-width="1">
+<ellipse cx="160" cy="81" rx="75" ry="66" stroke="none" fill="#684327" opacity=".11"/>
+<circle cx="160" cy="77" r="66" fill="#ad784d"/><circle cx="160" cy="72" r="66" fill="#ebd7b2"/>
+<circle cx="160" cy="72" r="60" stroke-dasharray="1.5 3" fill="#fcf4df"/>
+</g>
+<g class="castle" stroke="#343e35" stroke-width="1.15" stroke-linejoin="round">
+<path fill="#93a69a" stroke="none" d="M111 88l18-34 12 13 21-20 14 15 9-6 24 34-25 5z"/>
+<circle fill="#af4c30" stroke="none" cx="184" cy="47" r="9"/>
+<path d="M122 97l4-34h13v13h11V50h10v10h11v16h9V63h13l4 35z" fill="#fff7e3"/>
+<path d="M123 63l10-23 9 23zm25-13 7-24 7 24zm29 13 9-17 10 17zm-43 19 9-13h19l8 13z" fill="#48606a"/>
+<path d="M131 68v6m23-19v6m34 4v7m-47 13v5m8-5v5m10-5v5m8-25v5m19 1v6m-11 3v6" stroke-width="2.4"/>
+<path d="M112 98q22-11 47-4t49-3q-4 11-12 18-39-11-69 1z" fill="#526857" stroke="none"/>
+</g></svg>
+<div class="switch"><button aria-pressed="true">城堡</button><button aria-pressed="false">杯垫</button></div>
+<output aria-live="polite"><span>只有城堡，压制分最高。点上方的「杯垫」把它补上。</span><span hidden>两样都有，压制分为零。再把城堡拿掉试试。</span><span hidden>只剩一块素杯垫，压制分也是零。</span><span hidden>两样都没画，压制分仍是零。</span></output>
+<small>假定每次识别都准确。这里演算的是公式的极端情形，未用模型打分。</small></aside>
+<p>拿它找出城堡独占画面的病例，很合适。拿它单独验收修复，空白卷就能占便宜。作者在做注意力头消融时，专门把结构崩坏的图另分一类。可即便画得很好，单单交来一只素面杯垫，也能绕过这道检查。</p>
+<p>作者在附录里也点出了这个麻烦。为了检验有没有找准强势词，他们把具体名称换成大类，譬如把「罗马斗兽场」改叫「地标」。这样换一批词，压制分果然降了。可谁买纪念品时肯答应，罗马没货，随便印个地标也行？</p>
+<p>人像编辑也有这个毛病。把一张脸改年轻，换个人，照样年轻。<a class="cite" id="paper-2601-15441" href="https://arxiv.org/abs/2601.15441" title="CASL: Concept-Aligned Sparse Latents for Interpreting Diffusion Models" target="_blank" rel="noopener noreferrer">CASL</a> 同时查目标属性变了多少、没叫它改的属性动了多少，另拿人脸识别模型查身份。还有一张什么都不许改、只经过一遍反演和重建的脸作对照。连这张脸的属性分也会动。</p>
+<p>给杯垫验收，我也要把原来相乘的两列分开留下。每个种子都配上改前改后的图，先数城堡丢了多少，再在城堡保住的那几对里查杯垫回来了多少。最后拿起放大镜，看城堡在哪儿。一张新天鹅堡明信片旁摆着一只素面杯垫，和杯垫上印着一座城堡，用刚才那两列仍然分不出来。</p>
+<p><a class="cite" id="paper-2606-22527" href="https://arxiv.org/abs/2606.22527" title="Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories" target="_blank" rel="noopener noreferrer">Trajectory Forcing</a> 在别的任务上做过一个值得借来的检查。它把画面分成物体和部件，改完一处，再量改动有没有越出原来的区域。借这办法来出题，先勾出杯垫的边，沿边裁下里面的图。拿给人看，还认得出新天鹅堡。把裁掉的地方盖住，余下是张寻常桌面。</p>
+<p>这样一块杯垫，我才愿意付钱。</p></div>
+ <details id="sources"><summary>延伸阅读　<small>7 篇论文</small></summary><ol><li><small class="hint">图 1、式 1、§4.1 和附录 S6、S8.3 · 杯垫、同质训练集与词语替换</small><a href="https://arxiv.org/abs/2512.20666" target="_blank" rel="noopener noreferrer" lang="en">Dominant vs. Dominated: Concept-Level Generative Collapse in Diffusion Models <span>↗</span></a></li><li><small class="hint">把性别线索换成代词、名字或称谓，比较偏差估计</small><a href="https://arxiv.org/abs/2511.13750" target="_blank" rel="noopener noreferrer" lang="en">SCALEX: Scalable Concept and Latent Exploration for Diffusion Models <span>↗</span></a></li><li><small class="hint">用反演再重建量出编辑前的偏移</small><a href="https://arxiv.org/abs/2601.15441" target="_blank" rel="noopener noreferrer" lang="en">CASL: Concept-Aligned Sparse Latents for Interpreting Diffusion Models <span>↗</span></a></li><li><small class="hint">修改局部后检查物体和部件之外的区域</small><a href="https://arxiv.org/abs/2606.22527" target="_blank" rel="noopener noreferrer" lang="en">Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories <span>↗</span></a></li><li><small class="hint">补读 · 油画风格干预下，记忆样本如何突然跳变</small><a id="paper-2512-20963" href="https://arxiv.org/abs/2512.20963" target="_blank" rel="noopener noreferrer" lang="en">Generalization of Diffusion Models Arises with a Balanced Representation Space <span>↗</span></a></li><li><small class="hint">补读 · 用梯度估计跨层信息的局部影响</small><a id="paper-2605-20708" href="https://arxiv.org/abs/2605.20708" target="_blank" rel="noopener noreferrer" lang="en">Rethinking Cross-Layer Information Routing in Diffusion Transformers <span>↗</span></a></li><li><small class="hint">补读 · 高概率密度路径为什么会经过不典型的图</small><a id="paper-2602-22122" href="https://arxiv.org/abs/2602.22122" target="_blank" rel="noopener noreferrer" lang="en">Probing the Geometry of Diffusion Models with the String Method <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="02.html"><small>上一讲</small>重建更准，生成为什么反而变差？</a><a href="index.html#c03" title="八讲目录" aria-label="八讲目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></a><a href="04.html"><small>下一讲 <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h34m-7-6 7 6-7 6"/></svg></small>一步生成，少画了哪只猫？</a></div>
+ <dialog><button aria-label="合上画页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><img src="art/coaster.webp" alt="搪瓷杯挪到一旁，橘猫俯身闻圆杯垫。新天鹅堡印在杯垫上。"><p>搪瓷杯挪到一旁，橘猫俯身闻圆杯垫。新天鹅堡印在杯垫上。</p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v19m-6-6 6 6 6-6"/></svg></a></footer></body></html>
