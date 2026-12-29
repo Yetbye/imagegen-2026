@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>一步模型里，图是在哪一层画好的？ · 一步生成与网络深度｜图像生成这一年</title><meta name="description" content="同一趟前向计算，中间一度清楚的画，到末层又模糊了。把每层报出的速度换个乘数，情形恰好相反。">
+<title>一步模型里，图是在哪一层画好的？ · 一步生成与网络深度｜图像生成这一年</title><meta name="description" content="中间有一层，图已经清楚了。再往下算，噪点又回来了。同一串数换个乘数，清楚的先后竟会颠倒。">
 <meta name="theme-color" content="#faf3e7"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/04.html">
-<meta property="og:title" content="一步模型里，图是在哪一层画好的？ · 一步生成与网络深度｜图像生成这一年"><meta property="og:description" content="同一趟前向计算，中间一度清楚的画，到末层又模糊了。把每层报出的速度换个乘数，情形恰好相反。">
+<meta property="og:title" content="一步模型里，图是在哪一层画好的？ · 一步生成与网络深度｜图像生成这一年"><meta property="og:description" content="中间有一层，图已经清楚了。再往下算，噪点又回来了。同一串数换个乘数，清楚的先后竟会颠倒。">
 <meta property="og:image" content="https://yetbye.github.io/imagegen-2026/art/04.webp"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/04.html">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
@@ -14,17 +14,11 @@
 <main id="main">
  <div class="progress"></div><article>
  <div class="front"><a href="index.html#c04">图像生成这一年</a><small>第四讲 <i></i> 一步生成与网络深度</small><h1>一步模型里，图是在哪一层画好的？</h1></div>
- <div class="prose"><p><a class="cite" id="paper-2610-03626" href="https://arxiv.org/abs/2610.03626" title="Depth as Time in One-Step Generative Models" target="_blank" rel="noopener noreferrer">Depth as Time</a> 里有一排图，中间有一张已经显了影，轮廓从噪点里浮出来了。再过几层，又给噪点淹了回去。</p>
-<p>把这一排单独裁下来，很像是错过了最佳的出图时机。原论文里还有一排，放在它下面。同一次前向计算里，从每层读出来的那一串数，原封不动又用了一回。往右翻，下面那张却越来越清楚。</p>
-<p>两排图只差一个乘数。</p>
-<h2>一步有多长</h2>
-<p>从前用扩散模型出图，打开预览，隔一会儿能看见一张。上一次的结果要送回网络，才有下一张。一步模型从噪声进去，出来就是成图，途中照旧经过许多层。要看这一回的进度，得把网络末尾负责出答案的那一小段拆下来，沿路接到各层后面去读。</p>
-<p><a class="cite" id="paper-2505-13447" href="https://arxiv.org/abs/2505.13447" title="Mean Flows for One-step Generative Modeling" target="_blank" rel="noopener noreferrer">MeanFlow</a> 给的答案是一段时间里的平均速度。模型得先知道这一趟从哪儿到哪儿。一直走到干净图像，和只走到中途某个还该有噪声的时刻，明明站在同一处，给出的平均速度也可以不同。</p>
-<p>沿路拐多少弯，只要把位移除以所用的时间，结果总能写成一个向量。能从起点直接猜准它，就省了沿途一次次问路的工夫。至于神经网络要费几层计算才猜得准，定义里一个字也没有。</p>
-<p>开头那两排图，出自作者把一步模型改作分段采样的实验。按论文的记法，眼下是时刻 t，手里的带噪图是 x(t)，干净图在零。这回只请它走到 r 就停。把中间某层报出的速度记成 u。照约定，预览应该画成 x(t) − (t − r)u。若擅自把时间用足，算成 x(t) − tu，又能得到一张，姑且当作它对成图的猜测。这第二张用的是短途的速度，没有再跑一遍网络。</p>
-<p>为省掉字母，取一条匀速的直路。从噪声出发，只许走全程的三分之一。假如中间某层方向已经猜对，速度却报成了应有的三倍，照它的数走三分之一程，恰好走完全程。于是画面清楚了。</p>
-<p>再往后，速度渐渐改准，预览也渐渐退回该停的地方。把先前走过头的那一截还回去，噪声就回来了。全过程用的都是开头那份噪声。</p>
-<p>同一个报大了的速度，拿来算下面那张全程预览，会越过终点老远。等速度改准了，下面那张才到终点。一上一下，两排图里噪声的消长正好相反。</p>
+ <div class="prose"><p>有一张图，中途已经显了影。再过几层，又给噪点淹了回去。</p>
+<p>要是把这排图单独剪下来，真像是错过了出图的好时候。好在 <a class="cite" id="paper-2610-03626" href="https://arxiv.org/abs/2610.03626" title="Depth as Time in One-Step Generative Models" target="_blank" rel="noopener noreferrer">Depth as Time</a> 的作者又印了一排，贴在底下。同一次前向，每层读出的那串数原封没动。往右看，底下那排倒越来越清楚了。</p>
+<p>两排只差一个乘数。</p>
+<p>他们拿一个能一步出图的模型，偏只叫它走一小段。沿路把末端的输出头借来，接在每一层上，读出这段的平均速度。上面照约定乘这一小段的时长，下面索性乘到干净图为止的全部时长。算出的两张预览都收起来。下一层接到手的，始终是上一层的隐状态。</p>
+<p>取最简单的一回，行程只订了全程的三分之一。假如有一层方向猜得很准，速度却报了三倍，走完这一小段，恰好撞上了成图。越往后算，速度越准，画反而越退回噪声里。底下那排起初冲过了头，这时才渐渐退到成图上。</p>
 <aside class="lesson" id="preview" data-mode="0" aria-label="同一份速度，两张预览">
  <div class="lesson-title">同一份速度，两张预览</div>
  <svg role="img" aria-label="上面短程落点先到成图再退回短程终点。下面全程落点从过冲位置回到成图。" viewBox="0 0 360 164">
@@ -38,23 +32,17 @@
  <circle class="estimate" cx="24" cy="47" r="6" fill="#a34029"/></g>
  <g text-anchor="middle" fill="currentColor" font-size="12"><text x="20" y="152">噪声</text><text x="65" y="152">短程终点</text><text x="126" y="152">成图</text><text x="327" y="152">越过成图</text></g></svg>
  <div class="switch"><button aria-pressed="true">三倍</button><button aria-pressed="false">两倍</button><button aria-pressed="false">正常</button></div>
- <output aria-live="polite"><span >短程恰好看见成图。若按全程算，已经冲到图外很远。</span><span hidden>上面那张退回噪声里，下面那张正在靠近成图。</span><span hidden>速度报准。短程回到应停的位置，全程抵达成图。</span></output><small>短竖线标出各自该停的地方。匀速直线演算，未用模型实测。</small></aside>
-<p>这是论文给的一种简化解释。真实网络各层报出的方向也在动。只消知道在一条直路上就能造出这个景象，我便不大肯凭预览里那一瞬间的清晰，认定后半截网络做了无用功。</p>
+ <output aria-live="polite"><span >短程恰好看见成图。若按全程算，已经冲到图外很远。</span><span hidden>上面那张退回噪声里，下面那张正在靠近成图。</span><span hidden>速度报准。短程回到应停的位置，全程抵达成图。</span></output><small>短竖线标出各自该停的地方。按匀速直线演算。</small></aside>
+<p>单是速度估大了，在一条直路上就能造出这个景象。那张清楚的预览，拿来给网络的深浅标个时刻，恐怕还早。</p>
+<p>还有一回，作者试着用起初的噪声和末尾的预测配出沿途的每一张预览。同一层只许用同一对系数，换一批图，照方再配。</p>
+<p>有些模型的中间预测，居然很经得起这样调。可其中又有几层，须从画里倒扣一大份噪声，才能调得像。照平常给照片掺噪声的办法，调不出这样的分量。换成 <a class="cite" id="paper-2602-04770" href="https://arxiv.org/abs/2602.04770" title="Generative Modeling via Drifting" target="_blank" rel="noopener noreferrer">Drifting</a>，知道末了的预测以后，额外再给一份最初的噪声，几乎也帮不上忙。</p>
  <figure><button title="展开插图" aria-label="展开插图"><img src="art/04.webp" width="828" height="462" alt="橘猫越过两堵白墙，前爪将要挨到瓦片。"></button></figure>
- <h2>每层都朝着最后一张图走吗</h2>
-<p>换回一步直达的情形。现在两种读法相同了。沿着 MeanFlow 往深处走，读到的预测大致一层层接近成图。用 FLUX-schnell 也看得到这番次序。最末一层距离为零，倒是早就安排好的。拿来作准的成图，原是它自己交的卷。</p>
-<p>也许各层只是在渐渐适应末层的读法。作者为此另配了一副眼镜。以 FLUX-schnell 为例，另找一个线性映射，只给它看末层的状态，教它报出和原模型相同的答案。学完就固定下来。它从没见过那些半成品，挨层读过去，距离缩短的情形依然相近。随手抽一个同样大小的随机映射，曲线就不像了。</p>
-<p>还能把事情做得更苛刻些。要拟合每一层的中间预测，只许拿开头那份噪声和最后那幅画来调。同一层用同一副配方，换一批图也得照用。这本来是个很大胆的猜法。比方有一层只画好了窗外的柳树，窗内还什么都没有，整张成图兑上多少噪声也调不出这个先后。</p>
-<p>偏偏对几种学过时间区间的模型，这办法颇能解释沿途的变化。细看配方，有的层还得从画里减去好大一份原始噪声。若要照此给每层标上扩散时刻，就有好几层落在钟面之外了。</p>
-<p><a class="cite" id="paper-2602-04770" href="https://arxiv.org/abs/2602.04770" title="Generative Modeling via Drifting" target="_blank" rel="noopener noreferrer">Drifting</a> 在这里很显眼。它也能一次出图，照前面的配方去调，从头至尾几乎都用不上那份单列出来的噪声，剩下调不出的东西还很多。说它不带噪声就误会大了。最后那幅画本来就是从这份噪声生出来的。实验只问，知道成图以后，再给你原来的噪声，还能多解释多少中间变化。</p>
-<p>MeanFlow 平时要应付长短不同的一段时间。Drifting 训练时只拿画出来的一批东西和真图比较，没人曾指定这份噪声走到半路应该碰到什么。倘若它在中间几层忙的是安排遮挡、挑一个视角，这种调色法原就看不出来。直接输出像素的 MeanFlow 也给了个警告，肉眼明明看得出图在渐渐成形，用头尾两样去拟合，误差照样很大。</p>
-<h2>把前面的层借来再用一次</h2>
-<p>挑网络靠后的一层，把靠前那层的计算搬过来，叫它再做一回。余下各层按原样走。另备一组，空着这个位子，什么也不做。</p>
-<p>在 MeanFlow 上，借隔壁那层来顶替，损失尚小。借开头附近的一层，情形竟比空着还坏。Drifting 不大挑，前面好些层借过来试，结果相差无几。</p>
-<p>Drifting 换谁来都差不多，也跟谁都不来差不多。我不肯把这个结果叫作「层与层可以互换」。若顶上来的人和空着位子一样，哪里看得出他接得了这份差事。这里量的是换层前后两批输出在特征分布上的距离，逐张是否还画着同一件东西，又隔了一层。</p>
-<p>作者随后试着让许多层共用一份参数。他们另外训练一个可以反复用的网络块，每回告诉它这次该接哪一段。用在 MeanFlow 上颇有效，用在 Drifting 上就差得远。省掉许多份参数以后，同一块依然得算许多遍。</p>
-<p><a class="cite" id="paper-2610-37110" href="https://arxiv.org/abs/2610.37110" title="A First-Step Bias Restores Lost Diversity in Diffusion Model Distillation" target="_blank" rel="noopener noreferrer">ReSeed</a> 做过一次乍看相像的替换。一个少步学生画出来的图太雷同，让教师从同样的噪声出发，替学生走完开头那一段，余下仍旧交还学生。丢掉的多样性回来大半。这里能把教师请来，是因为交接时，双方约好了要在同一个噪声时刻交出一张图。</p>
-<p>前面那次借层，可没有这份约定。两层之间交接的是网络内部的特征。那张一度清晰得叫人舍不得往下翻的画，下一层从来没有看见过。</p></div>
- <details id="sources"><summary>延伸阅读　<small>5 篇论文</small></summary><ol><li><small class="hint">图 4–7、附录 B 及图 20–21 · 双重读出、速度缩放与跳层对照</small><a href="https://arxiv.org/abs/2610.03626" target="_blank" rel="noopener noreferrer" lang="en">Depth as Time in One-Step Generative Models <span>↗</span></a></li><li><small class="hint">基础论文 · 在指定时间区间内预测平均速度</small><a href="https://arxiv.org/abs/2505.13447" target="_blank" rel="noopener noreferrer" lang="en">Mean Flows for One-step Generative Modeling <span>↗</span></a></li><li><small class="hint">整批生成样本怎样给训练提供方向</small><a href="https://arxiv.org/abs/2602.04770" target="_blank" rel="noopener noreferrer" lang="en">Generative Modeling via Drifting <span>↗</span></a></li><li><small class="hint">图 2 · 教师代走的是采样时间上的一段</small><a href="https://arxiv.org/abs/2610.37110" target="_blank" rel="noopener noreferrer" lang="en">A First-Step Bias Restores Lost Diversity in Diffusion Model Distillation <span>↗</span></a></li><li><small class="hint">补读 · 图 5 · 对同一份噪声，一次与分段预测的终点相距多远</small><a id="paper-2511-23342" href="https://arxiv.org/abs/2511.23342" target="_blank" rel="noopener noreferrer" lang="en">Overcoming the Curvature Bottleneck in MeanFlow <span>↗</span></a></li></ol></details>
- </article><div class="turn"><a href="03.html"><small>上一讲</small>猫的倒影算哪一部分？</a><a href="index.html#c04" title="八讲目录" aria-label="八讲目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></a><a href="05.html"><small>下一讲 <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h34m-7-6 7 6-7 6"/></svg></small>采样的轨迹有多直？</a></div>
+ <p>附录里留了一个空位。</p>
+<p>挑 Drifting 靠后的一层，借靠前的一层来顶班。每换一次，量一量整批输出的分布离原来有多远。借哪一层，尺子上的读数都差不多。似乎都能顶。把那个位子空着，径直跳过去，距离竟也差不多。</p>
+<p>同一篇里那个按区间报速度的模型就很挑剔。借紧挨着的一层，胜过空着。借得远了，还不如空着。后来作者另训了一块可以反复用的网络，每回告诉它轮到第几回。在小图上从头训练，单把这声招呼省掉，共用同一套参数的网络就吃了大亏。</p>
+<p>有个颇像的换班实验，出在 <a class="cite" id="paper-2610-37110" href="https://arxiv.org/abs/2610.37110" title="A First-Step Bias Restores Lost Diversity in Diffusion Model Distillation" target="_blank" rel="noopener noreferrer">ReSeed</a> 里。少步蒸馏以后，同一句话换着种子画，画来画去模样太近。教师多算几小步，走到头一段的末尾，余下的路交还学生，画面就丰富得多。再请教师多代一段，多样性却添不了多少了。</p>
+<p>这里师生约好的是在同一个噪声时刻交接。教师多算了几回，交过来的仍是学生后几步能接着画的那张图。</p>
+<p>在网络里借一层，少的就是这项约定。那张一度清楚得叫人舍不得再翻的画，下一层连见也没见过。</p></div>
+ <details id="sources"><summary>延伸阅读　<small>5 篇论文</small></summary><ol><li><small class="hint">图 2、6、20、21 和表 7 · 两种预览、替层与跳层、共享参数时的内部时钟</small><a href="https://arxiv.org/abs/2610.03626" target="_blank" rel="noopener noreferrer" lang="en">Depth as Time in One-Step Generative Models <span>↗</span></a></li><li><small class="hint">训练只约束输出分布的对照模型，逐层读出实验出自 Depth as Time</small><a href="https://arxiv.org/abs/2602.04770" target="_blank" rel="noopener noreferrer" lang="en">Generative Modeling via Drifting <span>↗</span></a></li><li><small class="hint">第 3.1 节 · 教师替代第一段采样，后续各步沿用学生</small><a href="https://arxiv.org/abs/2610.37110" target="_blank" rel="noopener noreferrer" lang="en">A First-Step Bias Restores Lost Diversity in Diffusion Model Distillation <span>↗</span></a></li><li><small class="hint">补读 · 第 5.3 节 · 采样中途的干净预测要不要提前像成片，接下一讲</small><a id="paper-2611-17194" href="https://arxiv.org/abs/2611.17194" target="_blank" rel="noopener noreferrer" lang="en">eDMD: Endpoint Distribution Matching for Few-Step Diffusion Distillation <span>↗</span></a></li><li><small class="hint">补读 · 附录 F.4 · 固定风格向量后，换噪声还能让同一类别的画变多少</small><a id="paper-2610-20331" href="https://arxiv.org/abs/2610.20331" target="_blank" rel="noopener noreferrer" lang="en">Are We Overthinking One-Step Generation? <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="03.html"><small>上一讲</small>能沿着猫的轮廓剪开一幅画吗？</a><a href="index.html#c04" title="八讲目录" aria-label="八讲目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></a><a href="05.html"><small>下一讲 <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h34m-7-6 7 6-7 6"/></svg></small>把轨迹拉直，得认准哪一个终点？</a></div>
  <dialog><button aria-label="合上画页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><img src="art/04.webp" alt="橘猫越过两堵白墙，前爪将要挨到瓦片。"><p>橘猫越过两堵白墙，前爪将要挨到瓦片。</p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v19m-6-6 6 6 6-6"/></svg></a></footer></body></html>

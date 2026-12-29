@@ -103,6 +103,24 @@ if($('.prose')){
  }
  window.addEventListener('hashchange',jump)
  document.fonts.ready.then(jump)
+ const dial=$('#winding')
+ if(dial){
+  const input=$('#winding input')
+  const draw=()=>{
+   const a=Number(input.value)
+   dial.dataset.angle=a
+   for(let j=0;j<2;j++){
+    const angle=a*(j?3:1)
+    $('#pin'+j).setAttribute('transform','rotate('+(-angle)+' '+(j?258:82)+' 67)')
+    $('#orbit'+j).setAttribute('stroke-dasharray',Math.min(angle,360)+' 360')
+   }
+   const status=a&&a%120===0?'刚合拢第'+'一二三'[a/120-1]+'圈':'转过 '+(a*3)+'°'
+   $('#winding output').textContent='左边转过 '+a+'°，右边'+status+'。'
+   input.setAttribute('aria-valuetext',$('#winding output').textContent)
+  }
+  input.addEventListener('input',draw)
+  draw()
+ }
  for(const box of $$('.lesson')){
   const buttons=[...box.querySelectorAll('button')]
   buttons.forEach((button,i)=>button.onclick=()=>{
