@@ -1,46 +1,36 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>画了三圈，纸上只有一圈 · 程序作图｜图像生成这一年</title><meta name="description" content="一条曲线走了三圈，画面上只有一圈。把写程序时知道的事交给读图的人，有时还缺一笔。">
-<meta name="theme-color" content="#faf3e7"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/07.html">
-<meta property="og:title" content="画了三圈，纸上只有一圈 · 程序作图｜图像生成这一年"><meta property="og:description" content="一条曲线走了三圈，画面上只有一圈。把写程序时知道的事交给读图的人，有时还缺一笔。">
+<title>圆规走了三圈，纸上只有一个圆 · code to image｜图像生成这一年</title><meta name="description" content="圆规在原处多转几圈，纸上看不出。程序知道走了多远，读者拿到的却是张静止的图。">
+<meta name="theme-color" content="#fbf6ed"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/07.html">
+<meta property="og:title" content="圆规走了三圈，纸上只有一个圆 · code to image｜图像生成这一年"><meta property="og:description" content="圆规在原处多转几圈，纸上看不出。程序知道走了多远，读者拿到的却是张静止的图。">
 <meta property="og:image" content="https://yetbye.github.io/imagegen-2026/art/07.webp"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/07.html">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
 <body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top" aria-label="Yetbye，回到封面"><img src="mark.svg" alt="">YETBYE</a>
- <nav><a href="index.html#top">卷首</a><a href="index.html#contents">八讲目录</a><a href="papers.html" >论文索引</a><a href="index.html#end">后记</a></nav>
+ <nav id="nav"><a href="index.html#top">卷首</a><a href="index.html#contents">八讲目录</a><a href="papers.html">论文索引</a><a href="index.html#end">后记</a></nav>
  <div class="tools"><button class="size" aria-label="放大正文" aria-pressed="false">文<span>大</span></button>
- <button class="menu" aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></button></div></header>
+ <button class="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">菜单</button></div></header>
 <main id="main">
- <div class="progress"></div><article>
- <div class="front"><a href="index.html#c07">图像生成这一年</a><small>第七讲 <i></i> 程序作图</small><h1>画了三圈，纸上只有一圈</h1></div>
- <div class="prose"><p>把圆规扎在原点，转一周。针脚不动，再转两周。</p>
-<p>纸上只有一个圆。倘若用的是一支新削好的铅笔，衔接处或许黑一点。换作程序画，线条不透明，三遍恰好压在一处，连这一点深浅也没有。</p>
-<p><a class="cite" id="paper-2610-12954" href="https://arxiv.org/abs/2610.12954" title="MathVis: Can AI Reason through Drawing? A Benchmark for Mathematical Figure Generation" target="_blank" rel="noopener noreferrer">MathVis</a> 里有道儒歇定理的作图题，偏要考这件没留下痕迹的事。让 z 沿半径为二的圆走一周。z 转过一度，z³ 就转过三度。等 z 回到原处，z³ 已沿着外面那个大圆绕了整整三周。再把 z³ 改成 z³ + z + 1，线条歪歪斜斜地岔了开来。添上去的 z + 1 再长也短于原来那根半径，推不动曲线穿过原点。绕数没变。</p>
-<aside class="lesson" id="winding" data-angle="120" aria-label="圆周上的绕数"><div class="lesson-title">一笔画到哪里了</div>
- <svg viewBox="0 0 340 152" role="img" aria-label="左边的点转一圈，右边的点转三圈"><g transform="translate(0 0)">
- <circle cx="82" cy="67" r="55" fill="none" stroke="#b6a487" stroke-dasharray="2 4"/>
- <circle cx="82" cy="67" r="2.2" fill="currentColor"/>
- <path id="orbit0" stroke="#226274" stroke-width="1.9" fill="none" d="M137 67a55 55 0 1 0 -110 0a55 55 0 1 0 110 0" pathLength="360" stroke-dasharray="120 360"/>
- <g id="pin0" transform="rotate(-120 82 67)"><path d="M82 67h55" stroke="#99816d"/><circle cx="137" cy="67" r="4.5" fill="#226274"/></g>
- <text x="82" y="145" text-anchor="middle" font-size="14" fill="currentColor">z</text>
- </g><g transform="translate(0 0)">
- <circle cx="258" cy="67" r="55" fill="none" stroke="#b6a487" stroke-dasharray="2 4"/>
- <circle cx="258" cy="67" r="2.2" fill="currentColor"/>
- <path id="orbit1" stroke="#a34029" stroke-width="1.9" fill="none" d="M313 67a55 55 0 1 0 -110 0a55 55 0 1 0 110 0" pathLength="360" stroke-dasharray="360 360"/>
- <g id="pin1" transform="rotate(-360 258 67)"><path d="M258 67h55" stroke="#99816d"/><circle cx="313" cy="67" r="4.5" fill="#a34029"/></g>
- <text x="258" y="145" text-anchor="middle" font-size="14" fill="currentColor">z³</text>
- </g></svg>
- <input type="range" min="0" max="360" step="1" value="120" aria-label="原圆上的角度">
- <output>左边转过 120°，右边刚合拢第一圈。</output><small>拖动看两点的位置。两圆按各自半径缩放，实线只描已经走过的地方。</small></aside>
-<p>这两条曲线，我想留一条不画完。走到头一圈就停一下，回头看看 z 待在哪里。它才走了三分之一。</p>
-<p>试把画圆的那行程序换掉，直接画一个半径为八的圆。交来的圆，放大多少倍也看不出分别。交卷时还得另添一笔，标出扰动后的绕数，或是原来小圆内 z³ + z + 1 的零点个数。</p>
- <figure><button title="展开插图" aria-label="展开插图"><img src="art/07.webp" width="828" height="462" alt="砚台旁的纸上，圆规画了一段墨弧，猫爪搭在桌沿。"></button></figure>
- <p>也有些线，交卷以前，原该擦掉。<a class="cite" id="paper-2612-06940" href="https://arxiv.org/abs/2612.06940" title="Code-As-Policy Towards Agentic Generative Intelligence" target="_blank" rel="noopener noreferrer">Code-As-Policy</a> 用线框替图像编辑器指个位置，连框的颜色也给带进了画里。</p>
-<p>同样一只红框，标位置时给画图的人看。论文里用红框圈出的那一步，给读者看。两张纸叠成一张送去，还指望它单凭这一点红色，分得出哪一笔该擦，哪一笔该留。</p>
-<p><a class="cite" id="paper-2612-02439" href="https://arxiv.org/abs/2612.02439" title="Agent2Figure: Evidence-Grounded Scientific Figure Generation via Geometry Compilation to Editable Vectors" target="_blank" rel="noopener noreferrer">Agent2Figure</a> 给论文配图，留了一份写明模块和连线关系的 FigureSpec。作者查了一遍归编译器管的连线，交叉和不合直角的毛病一处也没有。把整张 SVG 摊开来查，两样又都有了。标注和外来素材也登记在册，排版时给它们定了位置，却没替它们一一安排怎样避让。</p>
-<p>查到哪一张纸为止，换个字就知道了。譬如临街的招牌，程序里字串写得端正，还须等天光、漆色都调匀了，站到街对面去认。<a class="cite" id="paper-2612-17346" href="https://arxiv.org/abs/2612.17346" title="Code as Pixels: Language Model Programs for Better Image Diffusion" target="_blank" rel="noopener noreferrer">Code as Pixels</a> 里有一行结果，全图一起去噪，论观感是那张表里最好的一行。比起按图调节、局部修改的做法，文字一项却输得颇多。</p>
-<p>回到那个圆。我愿意多交一张小纸片，就取 z 走到三分之一处的那一刻。大圆刚好合拢。小圆还敞着。</p></div>
- <details id="sources"><summary>延伸阅读　<small>6 篇论文</small></summary><ol><li><small class="hint">图 7–9 与表 2 · 曲线形状、函数标记、边界大小和零点数分别核验</small><a href="https://arxiv.org/abs/2610.12954" target="_blank" rel="noopener noreferrer" lang="en">MathVis: Can AI Reason through Drawing? A Benchmark for Mathematical Figure Generation <span>↗</span></a></li><li><small class="hint">用色框指定空间位置，成图却保留了辅助标记的颜色</small><a href="https://arxiv.org/abs/2612.06940" target="_blank" rel="noopener noreferrer" lang="en">Code-As-Policy Towards Agentic Generative Intelligence <span>↗</span></a></li><li><small class="hint">表 6 与证据消融 · 比较受约束的图元和整张 SVG，再看省去原文证据的代价</small><a href="https://arxiv.org/abs/2612.02439" target="_blank" rel="noopener noreferrer" lang="en">Agent2Figure: Evidence-Grounded Scientific Figure Generation via Geometry Compilation to Editable Vectors <span>↗</span></a></li><li><small class="hint">表 2 · 全图去噪和自适应编辑的观感、文字表现，实验同时改变多项设置</small><a href="https://arxiv.org/abs/2612.17346" target="_blank" rel="noopener noreferrer" lang="en">Code as Pixels: Language Model Programs for Better Image Diffusion <span>↗</span></a></li><li><small class="hint">补读 · 图 1 · 在上色之前先用程序安排镜面反射的位置</small><a id="paper-2605-30248" href="https://arxiv.org/abs/2605.30248" target="_blank" rel="noopener noreferrer" lang="en">GenClaw: Code-Driven Agentic Image Generation <span>↗</span></a></li><li><small class="hint">补读 · 表 3 · 在 LongText-Bench 上分别调节代码生成与精修的训练比重</small><a id="paper-2603-08652" href="https://arxiv.org/abs/2603.08652" target="_blank" rel="noopener noreferrer" lang="en">CoCo: Code as CoT for Text-to-Image Preview and Rare Concept Generation <span>↗</span></a></li></ol></details>
- </article><div class="turn"><a href="06.html"><small>上一讲</small>一幅画要抛几回硬币？</a><a href="index.html#c07" title="八讲目录" aria-label="八讲目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h14M8 12h14M8 18h14M2 6h1M2 12h1M2 18h1"/></svg></a><a href="08.html"><small>下一讲 <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h34m-7-6 7 6-7 6"/></svg></small>画完这一格，忘掉上一格</a></div>
- <dialog><button aria-label="合上画页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><img src="art/07.webp" alt="砚台旁的纸上，圆规画了一段墨弧，猫爪搭在桌沿。"><p>砚台旁的纸上，圆规画了一段墨弧，猫爪搭在桌沿。</p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v19m-6-6 6 6 6-6"/></svg></a></footer></body></html>
+ <article><div class="front"><a href="index.html#c07">图像生成这一年</a><small>第七讲 <i></i> code to image</small><h1>圆规走了三圈，纸上只有一个圆</h1></div>
+ <div class="prose"><p>有一种图，程序画得越准，越难看出哪里少画了。拿圆规在纸上转一周。针脚不动，沿原线再走两周。手上功夫稍差，纸上还留得下三道线。用代码画，把重合的线一次描成不透明的黑色，只剩一个圆。</p>
+<p>我读画图的程序，喜欢先把它遮住。题目交代得清楚，程序里也做到了，单凭交来的画，还能把那句话读回去吗？</p>
+<p><a class="cite" id="paper-2610-12954" href="https://arxiv.org/abs/2610.12954" title="MathVis: Can AI Reason through Drawing? A Benchmark for Mathematical Figure Generation" target="_blank" rel="noopener noreferrer">MathVis</a> 恰巧收了这样一道题。在复平面上，让一个点 z 沿着半径为二的圆逆时针走一周。另拿一张纸，描 z³ 走过的路。它离原点的距离始终是八。小圆还差大半圈，大圆的笔尖已经回到了起点。等小圆描完，大圆走了三周。</p>
+<p>现在给跑在前头的点添一点麻烦，改描 z³ + z + 1。每走一步，笔尖都从大圆上挪开一截。多出来的 z + 1，再长也够不着从大圆到原点的那段距离。把这截一点点放长，直到画出新曲线，途中没有一次能把线拖过原点。绕数便一直没变。</p>
+<p>这道题用它来讲儒歇定理。交卷时，得想法子告诉读者，新曲线也绕了三周，或是把相应多项式在圈内的零点标出来。论文留下的两份错卷，连两条曲线各是哪一个函数画出来的，都没交代清楚。至于大圆，不妨做个小小的恶作剧。把描 z³ 的一大段程序换成画圆的一行，直接填进去半径。整幅图上，没有一处非改不可。</p>
+<p>这两份程序值不值得分别保存，得看日后改不改图。明天把立方换成平方，头一份改个指数，大圆的半径和绕行的次数就一起变了。后一份只好另找人来算半径。往往到第二天，才知道昨天费心多写的几行字值多少钱。</p>
+<p>试把一张流程图里最短的模块名换成长的。方框跟着宽了，右边一列肯不肯挪一挪？两框之间的箭头，尖还搭在边上吗？原稿上几条边齐得如同刀裁，究竟是碰巧用了一样的横坐标，还是约好往后一同进退，这时才分晓。</p>
+<p><a class="cite" id="paper-2612-02439" href="https://arxiv.org/abs/2612.02439" title="Agent2Figure: Evidence-Grounded Scientific Figure Generation via Geometry Compilation to Editable Vectors" target="_blank" rel="noopener noreferrer">Agent2Figure</a> 把这个约定单写在一份叫 FigureSpec 的文件里。谁跟谁排在一行，哪根线通到哪一个口，先写定了，再让编译器去算坐标。设若新名字太长，图幅又锁死，一行实在排不下时，编译器索性什么也不画，挑出一小组彼此冲突的条件，交还给写规格的人。</p>
+<p>研究者验过排好的图，凡归编译器管的连线，交叉的、拐弯没走直角的，都找不出一根。查整张图，又都找到了。原来有些东西，譬如外加的图样和注解，文件里也有它们的名字，只给定了落脚处，没参加那套避让和布线的计算。</p>
+<p>名字改长了，只检查挪过的那一列，照 <a class="cite" id="paper-2609-34309" href="https://arxiv.org/abs/2609.34309" title="MaLiang-Harness: A Programmable Path to Image and Video Generation" target="_blank" rel="noopener noreferrer">MaLiang-Harness</a> 的规矩还交不了卷。凡是动过稿子，旧的验收记录便不能拿来交差，哪怕动的只是计划。作者留下一张早餐桌，旁边附着几次改图时从桌上裁下来的同一处小景。一块饼干，改了几何形状，表面生出了重叠的痕迹，后来再改，才消下去些。若把每一处验过关的小图贴成一张，拼出来的，恐怕是一桌从来没摆过的早饭。</p>
+<figure class="plate"><button type="button" title="展开插图" aria-label="展开插图，砚台旁的纸上，圆规画了一段墨弧，猫爪搭在桌沿。" aria-haspopup="dialog"><img src="art/07.webp" width="828" height="462" alt="砚台旁的纸上，圆规画了一段墨弧，猫爪搭在桌沿。" loading="lazy"></button></figure>
+<p>我要给这张桌子添一瓶果酱，不妨先画个红框，标明瓶子挨着面包摆。画给人看，谁也不会往桌上多摆个红框。把修改前后的线框图并排递给图像编辑器，<a class="cite" id="paper-2612-06940" href="https://arxiv.org/abs/2612.06940" title="Code-As-Policy Towards Agentic Generative Intelligence" target="_blank" rel="noopener noreferrer">Code-As-Policy</a> 换用开源的 Qwen 编辑模型时，框上的颜色竟进了照片。</p>
+<p>我在底稿上画框的时候，框和瓶子分居两个图层。压成一张图，瓶身上的红商标和框上的红，便是同样的红了。若想让它管位置，少管颜色，能不能只借用它安排位置的那一点本领？</p>
+<p><a class="cite" id="paper-2612-32791" href="https://arxiv.org/abs/2612.32791" title="Look Before You Code: Visual Priors for Agentic Image Generation" target="_blank" rel="noopener noreferrer">Look Before You Code</a> 试过把同一批 SVG 草图分给两种画法。一边把它当成参考图，请编辑模型照着画。另一边也把草图渲染一回，却只从指定的注意力层里取走查询向量，在去噪的一段时间里借给新图。这份查询同新图的哪些位置合得来，得拿新图的键再算一遍，值也从新图取。过了那几步，连查询也还给新图。后一种画法在两组比较里都更能守住题目给的组合条件。两边用的生成器也有差别，还不能把功劳都记给那一组查询向量。</p>
+<p>果酱是我添的。论文里多出来的是一只花瓶。模型先照题目生一张图，再看着它写程序。画错了也照看。物件的前后远近可以借，多出来的那只花瓶，从底稿里删去。作者索性把中间写程序、查错、修改几步省了，直接拿最先生成的图去引导。两套底模各试一遍，论组合条件，竟都不及从头凭文字画。把写过、改过的程序用回去，两家又都超过了只给文字的那一回。</p>
+<p>若只给瓶身换几个字，整张桌子我都不想重画。<a class="cite" id="paper-2612-17346" href="https://arxiv.org/abs/2612.17346" title="Code as Pixels: Language Model Programs for Better Image Diffusion" target="_blank" rel="noopener noreferrer">Code as Pixels</a> 先让短短一段 Python 把字贴上去。旧图和贴过字的图逐点相减，哪里动过，一目了然。把这一小块往外放宽些，交给冻结的扩散模型配光、补纹理。作者也试了整幅去噪的一种设定。单挑观感，它在这组里竟排头名。单看改字，连程序刚贴完、还没润色的那张也胜过它。</p>
+<p>这回我倒愿意请一个从没见过底稿的人来验收。把瓶子转过来，让他念一遍。</p>
+<p>至于那道圆规题，我会多交一张画到半途的图。大小两支笔同时落纸，大圆刚合拢便一起停住。小圆空着大半。</p></div>
+ <details id="sources"><summary>延伸阅读　<small>6 篇论文</small></summary><ol><li><small class="hint">提出程序能记录而静态曲线会丢失的绕数。</small><a href="https://arxiv.org/abs/2610.12954" target="_blank" rel="noopener noreferrer" lang="en">MathVis: Can AI Reason through Drawing? A Benchmark for Mathematical Figure Generation <span>↗</span></a></li><li><small class="hint">检查坐标背后的约束能保证什么。</small><a href="https://arxiv.org/abs/2612.02439" target="_blank" rel="noopener noreferrer" lang="en">Agent2Figure: Evidence-Grounded Scientific Figure Generation via Geometry Compilation to Editable Vectors <span>↗</span></a></li><li><small class="hint">核验本次成图，分清程序执行成功和画面通过检查。</small><a href="https://arxiv.org/abs/2609.34309" target="_blank" rel="noopener noreferrer" lang="en">MaLiang-Harness: A Programmable Path to Image and Video Generation <span>↗</span></a></li><li><small class="hint">说明草图携带的标注颜色会误入成图。</small><a href="https://arxiv.org/abs/2612.06940" target="_blank" rel="noopener noreferrer" lang="en">Code-As-Policy Towards Agentic Generative Intelligence <span>↗</span></a></li><li><small class="hint">比较生成草稿、可修订程序及把程序交给生成器的方式。</small><a href="https://arxiv.org/abs/2612.32791" target="_blank" rel="noopener noreferrer" lang="en">Look Before You Code: Visual Priors for Agentic Image Generation <span>↗</span></a></li><li><small class="hint">检验经过局部重绘以后文字与观感是否同步改善。</small><a href="https://arxiv.org/abs/2612.17346" target="_blank" rel="noopener noreferrer" lang="en">Code as Pixels: Language Model Programs for Better Image Diffusion <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="06.html"><small>上一讲</small>一碗苹果要抛几回硬币？</a><a href="index.html#c07" title="八讲目录" aria-label="八讲目录">目录</a><a href="08.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>把船帆放大到看得见一格蓝</a></div>
+ <dialog aria-label="插图"><button type="button" class="close" aria-label="合上画页" autofocus>×</button><img src="art/07.webp" width="828" height="462" alt="砚台旁的纸上，圆规画了一段墨弧，猫爪搭在桌沿。" loading="lazy"><p>砚台旁的纸上，圆规画了一段墨弧，猫爪搭在桌沿。</p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 ↑</a></footer></body></html>
