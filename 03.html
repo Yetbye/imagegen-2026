@@ -1,39 +1,47 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>能定位概念的特征，未必适合编辑 · 表征结构分析｜图像生成这一年</title><meta name="description" content="大幅压低稀疏特征会产生伪影。保留它找到的位置，换掉干预方式，删除物体反而更干净。">
-<meta name="theme-color" content="#fcfcfa"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/03.html">
-<meta property="og:title" content="能定位概念的特征，未必适合编辑 · 表征结构分析｜图像生成这一年"><meta property="og:description" content="大幅压低稀疏特征会产生伪影。保留它找到的位置，换掉干预方式，删除物体反而更干净。">
-<meta property="og:image" content="https://yetbye.github.io/imagegen-2026/figures/03.png"><meta property="og:image:alt" content="Trajectory Forcing · 图 9，同一对样本，三个干预层级"><meta property="og:image:width" content="1704"><meta property="og:image:height" content="1367"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/03.html">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="能定位概念的特征，未必适合编辑 · 表征结构分析｜图像生成这一年"><meta name="twitter:description" content="大幅压低稀疏特征会产生伪影。保留它找到的位置，换掉干预方式，删除物体反而更干净。"><meta property="og:type" content="article">
+<title>先画结构，再补细节。什么算结构？ · 表征结构分析｜图像生成这一年</title><meta name="description" content="把 x² 改成 x₂，纸上只动了一小块。把草地的纹理全部换掉，画面的结构倒可以一点没变。">
+<meta name="theme-color" content="#fcfbf6"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/03.html">
+<meta property="og:title" content="先画结构，再补细节。什么算结构？ · 表征结构分析｜图像生成这一年"><meta property="og:description" content="把 x² 改成 x₂，纸上只动了一小块。把草地的纹理全部换掉，画面的结构倒可以一点没变。">
+<meta property="og:image" content="https://yetbye.github.io/imagegen-2026/prints/03.png"><meta property="og:image:alt" content="几片深浅不同的蓝色拼成一只卧猫，尾巴围着红球。"><meta property="og:image:width" content="1536"><meta property="og:image:height" content="1024"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/03.html">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="先画结构，再补细节。什么算结构？ · 表征结构分析｜图像生成这一年"><meta name="twitter:description" content="把 x² 改成 x₂，纸上只动了一小块。把草地的纹理全部换掉，画面的结构倒可以一点没变。"><meta property="og:type" content="article">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
 <body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top">YETBYE <span>/</span> <b>IMAGEGEN</b></a>
  <nav id="nav"><a href="index.html#contents">八讲目录</a><a href="papers.html">论文索引</a><a href="index.html#end">关于选文</a></nav>
  <div class="tools"><button class="size" aria-label="放大正文" aria-pressed="false">文<span>大</span></button>
  <button class="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">菜单</button></div></header>
 <main id="main">
- <article><div class="front"><a href="index.html#c03">图像生成这一年</a><small>第三讲 <i></i> 表征结构分析</small><h1>能定位概念的特征，未必适合编辑</h1></div>
- <div class="sections"><a href="#s1"><b>01</b>检测位置和编辑方向可以分开验证</a><a href="#s2"><b>02</b>强度调大以后，什么跟着变了</a><a href="#s3"><b>03</b>把「部件」直接写进训练目标</a></div>
- <div class="prose"><p>能在扩散模型里定位一匹马，离删掉这匹马还有多远？在 UnlearnCanvas 上，两种用稀疏自编码器做概念擦除的方法遇到了同样的问题。稍微压低相关特征，马还在。压得太低，图里出现伪影。保留检测到的位置，换一种方式修改激活，删除效果反而更干净。</p>
-<p>我关心的是生成模型把什么组织成了可以单独改动的单位。一个稀疏特征、马占据的空间位置、把头和躯干分开的部件边界，都可以拿来描述模型内部的结构。能否沿这些单位分别改变马的类别、位置或姿态，同时保留背景，才是这些描述对生成有用的地方。</p>
-<h2 id="s1">检测位置和编辑方向可以分开验证</h2>
-<p><a class="cite" id="paper-2606-31699" href="https://arxiv.org/abs/2606.31699" title="Look But Don't Touch with Sparse Autoencoders for Unlearning in Diffusion Models" target="_blank" rel="noopener noreferrer">Look But Don't Touch</a> 把稀疏自编码器的两种用途拆开了。保留它标出的空间位置，丢掉它给出的编辑方向。对每个需要改的位置，从同一次前向里随机选一个没有激活目标概念的位置，把整个 patch 的表示复制过来。</p>
-<p>这种替换相当粗糙。选来的 patch 甚至不用邻近被删的物体。在 UnlearnCanvas 上，作者给几套已有方法换了这个操作，视觉伪影都减少了。原先把概念系数大幅调低，有些层的激活范数分布已经明显偏离正常生成。此时目标物体消失，究竟有多少是删除概念的功劳？一次严重破坏图像的干预也能让分类器认不出马。</p>
-<p>换到多物体生成，定位和干预也会给出不同答案。<a class="cite" id="paper-2512-20666" href="https://arxiv.org/abs/2512.20666" title="Dominant vs. Dominated: Concept-Level Generative Collapse in Diffusion Models" target="_blank" rel="noopener noreferrer">Dominant vs. Dominated</a> 研究同一句提示里一个概念压过另一个的现象。在最初几步的交叉注意力里，已经能分辨谁占优势。把弱的一方调高，把强的一方调低，确实缓解了一些。可直接消融更多注意力头时，原先缺的物体未必回来。在 SD 1.4 上，更明显的变化是许多结果从「没变」转入了「其他」。这种实验最该保留的恰好是「其他」这一栏。它把干预产生了效果和干预达到目的分开了。</p>
-<p><a class="cite" id="paper-2511-13750" href="https://arxiv.org/abs/2511.13750" title="SCALEX: Scalable Concept and Latent Exploration for Diffusion Models" target="_blank" rel="noopener noreferrer">SCALEX</a> 给出了一个很容易被高估的结果。把职业提示里的性别标记从形容词换成代词、关系从句，甚至换成人名，各职业的偏向分数仍有相当强的相关性。这里重复测到的是各职业的相对偏向。就算每个职业对应的方向互不平行，各自测出的距离差仍然可以高度相关。拿其中一个方向去编辑所有职业，已经多做了一层假设。</p>
-<h2 id="s2">强度调大以后，什么跟着变了</h2>
-<p>直接编辑也有个麻烦。把一张人脸反演，再重建，什么方向都没加，属性分类器的读数已经变了。<a class="cite" id="paper-2601-15441" href="https://arxiv.org/abs/2601.15441" title="CASL: Concept-Aligned Sparse Latents for Interpreting Diffusion Models" target="_blank" rel="noopener noreferrer">CASL</a> 单独报了这组空白对照。作者还把目标属性的变化除以其他属性的平均变化，看干预是否有选择性。改微笑时，单独调一个稀疏维度，随着强度增加，这个比值相当稳定。多动几个相关维度，强度越大，选择性反而越差。</p>
-<p>读这组结果，我最想知道的是分母。如果微笑变化翻倍、其他属性的变化也翻倍，比值就完全不变。论文恰好把两条曲线拆开画了。单维干预下，目标和非目标的改变量大致成比例地一起增加。若只给我那条平稳的比值曲线，我会高估它保留其他属性的能力。</p>
-<p>连这条曲线怎么平均也有讲究。<a class="cite" id="paper-2512-20963" href="https://arxiv.org/abs/2512.20963" title="Generalization of Diffusion Models Arises with a Balanced Representation Space" target="_blank" rel="noopener noreferrer">Balanced Representation Space</a> 在同一个生成模型里，沿着「变老」的方向逐渐增加强度。归到泛化组的样本有逐渐变老的过程。记忆组的样本会在一段范围内几乎不动，随后突然跳变。设想每个样本都只跳变一次，阈值却各不相同。平均起来，完全可以得到一条平滑的响应曲线。落到任意一张图上，你连中等强度的编辑都做不到。</p>
-<p>我会要求看同一个随机种子随强度变化的整排序列。能不能连续调整，是逐个样本的性质。</p>
-<h2 id="s3">把「部件」直接写进训练目标</h2>
-<p>上面的实验都在一个训好的模型里找结构。<a class="cite" id="paper-2606-22527" href="https://arxiv.org/abs/2606.22527" title="Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories" target="_blank" rel="noopener noreferrer">Trajectory Forcing</a> 做了一件更有用的事。先用聚类规定部件边界，再训练生成器，让它在中间时刻预测出这种分区表示。</p>
-<p>把 DINO 特征聚成区域，每个区域用自己的均值填满。这里有两个可以分别改的量。固定区域归属，换掉一块的特征，改的是区域内容。保留相邻两块的代表特征，把边界上的位置从一块划给另一块，改的是形状。即使把区域内部的变化全部平均掉，区域归属本身仍然编码了轮廓。</p>
+ <article><div class="front"><div><a href="index.html#c03">图像生成这一年</a><small>第三讲 <i></i> 表征结构分析</small><h1><span>先画结构，再补细节。</span><span>什么算结构？</span></h1></div>
+ <figure class="opener"><button type="button" aria-label="放大题图" aria-haspopup="dialog"><img src="prints/03.png" width="1536" height="1024" alt="几片深浅不同的蓝色拼成一只卧猫，尾巴围着红球。" fetchpriority="high"></button><figcaption>每一片都只有一种颜色，耳朵的方向依然清楚。 · AI 辅助绘制</figcaption></figure></div>
+ <div class="sections"><a href="#s1"><b>01</b>缩小以后还看得见的东西</a><a href="#s2"><b>02</b>两种平均</a><a href="#s3"><b>03</b>手挪开以后，杯子怎么办</a></div>
+ <div class="prose"><p>「先生成大致的结构，再慢慢补上细节。」讲图像生成，这句话我自己也常说。前半句具体指什么，拿一行公式来试，马上就有点麻烦。</p>
+<p>把 x² 改成 x₂。两个字符都写对了，字形、颜色也不用动，只要把那个小小的 2 往下挪。缩成一张很小的图，两张看起来差不多。可要我给一个数学排版程序提要求，这个 2 属于上标还是下标，得在挑字体、调粗细以前就说清楚。</p>
+<p>反过来，一大片草地上的纹理全换了，改动的像素多得多，我仍然愿意说这张图的结构没动。</p>
+<p>所以我想把「先画结构」和「先画低频」分开谈。后一句已经有了很好的实验。前一句到底在说什么，还有不少可以琢磨的地方。</p>
+<h2 id="s1">缩小以后还看得见的东西</h2>
+<p><a class="cite" id="paper-2607-28760" href="https://arxiv.org/abs/2607.28760" title="WaiT for the Signal: Simple Frequency-Aware Flow-Matching" target="_blank" rel="noopener noreferrer">WaiT</a> 里有个直观的做法。让 JiT 照常采样，把途中经过的图像存下来，和每条轨迹自己的终图配成对。分别做 Haar 小波分解，看看中间图里的低频和高频，各自透露了多少关于最终结果的信息。</p>
+<p>低频早早就有了用处。高频还很接近纯噪声的时候，少算它一会儿，确实能省下不少计算。我对其中一种安排尤其感兴趣。低频先走，走到半途，高频也加进来，最后一起画完。把低频彻底画好再让高频进场，反倒在这组比较里花了更多算力，生成得也差些。</p>
+<p>这个区别很小，却刚好改动了原先那句话里我最拿不准的一个字。先画，未必需要先画「完」。</p>
+<p>再看作者怎样算互信息。许多张图、许多位置的系数配好对，合在一起统计。现在把成对的系数一起打乱，直方图一格都不会变。仅凭这条曲线，自然也读不出右上角的 2 到底在第几步定下了位置。</p>
+<p>小波保留了位置，统计这条曲线时却没再区分位置。</p>
+<h2 id="s2">两种平均</h2>
+<p>第一讲里，<a class="cite" id="paper-2611-38522" href="https://arxiv.org/abs/2611.38522" title="Semantic Detour Flow: Pixel Diffusion that Decides Semantics First" target="_blank" rel="noopener noreferrer">Semantic Detour Flow</a> 把同一类照片的特征做平均，用这个均值指导生成，加速的收益丢了大半。到了 <a class="cite" id="paper-2606-22527" href="https://arxiv.org/abs/2606.22527" title="Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories" target="_blank" rel="noopener noreferrer">Trajectory Forcing</a>，我又看到一次平均。这一次，作者索性把一个部件里所有位置的特征换成同一个值，专门让模型去生成这样一幅图。</p>
+<p>拿题图里那只侧身的猫来说。耳朵内部只有一种颜色，脸上也只有一种颜色。沿着图块网格把各自的区域填满，耳朵立着还是往后压，耳尖朝哪边，照样交代得很清楚。</p>
+<p>差别就出在两次平均分别固定了什么。前一次固定画布坐标。这个位置在甲图里是耳朵，在乙图里是墙，照平均不误。后一次先在一张图里分好区域。耳朵占哪些格子，这个问题在求均值以前已经有了答案。即便区域内部不留一点纹理，边界还可以相当曲折。</p>
+<p>这个办法让我重新考虑了给一张草图算信息量的方式。只数它用了几种颜色，很容易低估它。把每种颜色分别该填在哪儿也写下来，往往要费不少笔墨。</p>
 <figure class="plate" id="figure"><div class="panels p1"><button type="button" title="放大原图" aria-label="放大原图，Trajectory Forcing · 图 9，同一对样本，三个干预层级" aria-haspopup="dialog"><img src="figures/03.png" width="1704" height="1367" alt="Trajectory Forcing · 图 9，同一对样本，三个干预层级" loading="lazy"></button></div>
  <figcaption>把犬的特征换到熊猫图像中。从上到下，编辑对象依次为前景、部件和子部件。看最右一列，先是整个主体被换掉，最后主要变了鼻子。<small><a href="https://arxiv.org/html/2606.22527v1#Pt0.A2.F9">Trajectory Forcing · 图 9 ↗</a>　Merve Kocabas, Gege Gao, Bernhard Schölkopf, Andreas Geiger　<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></figcaption></figure>
-<p>同一幅生成图，在物体、部件、子部件这些不同层级替换特征，重放后续生成，越往细处分，未编辑区域的平均变化越小。我愿意用这个实验来选编辑层级。至于常规 DiT 会不会自发学出这种结构，这个实验回答不了。连哪一组算前景，构建训练目标时都用到了主体靠近图像中心的先验。</p>
-<p>我更想补一个对照。在相同层级里，选一块完整部件，再选一块面积、形状紧凑程度都相近，却跨过部件边界的区域。固定种子，调到目标区域出现相当的改变量，再比外部受了多少影响。只比外部，什么都没改的模型就能得满分。</p>
-<p>如果沿部件边界改，确实能以更小的外部代价完成同样强的编辑，我才愿意说，生成器用上了这个部件结构。</p></div>
- <details id="sources"><summary>论文与选读理由　<small>6 篇论文</small></summary><ol><li><small class="hint">保持语义检测，改变干预方式，检查删掉目标与破坏图像的差别。</small><a href="https://arxiv.org/abs/2606.31699" target="_blank" rel="noopener noreferrer" lang="en">Look But Don't Touch with Sparse Autoencoders for Unlearning in Diffusion Models <span>↗</span></a></li><li><small class="hint">观察到的注意力失衡能否给出可靠的干预位置。</small><a href="https://arxiv.org/abs/2512.20666" target="_blank" rel="noopener noreferrer" lang="en">Dominant vs. Dominated: Concept-Level Generative Collapse in Diffusion Models <span>↗</span></a></li><li><small class="hint">分清跨措辞稳定的关联和跨样本通用的编辑方向。</small><a href="https://arxiv.org/abs/2511.13750" target="_blank" rel="noopener noreferrer" lang="en">SCALEX: Scalable Concept and Latent Exploration for Diffusion Models <span>↗</span></a></li><li><small class="hint">同看反演基线、目标变化与非目标变化，解释单个比值的局限。</small><a href="https://arxiv.org/abs/2601.15441" target="_blank" rel="noopener noreferrer" lang="en">CASL: Concept-Aligned Sparse Latents for Interpreting Diffusion Models <span>↗</span></a></li><li><small class="hint">同一干预的连续性依赖样本，均值可能掩盖跳变。</small><a href="https://arxiv.org/abs/2512.20963" target="_blank" rel="noopener noreferrer" lang="en">Generalization of Diffusion Models Arises with a Balanced Representation Space <span>↗</span></a></li><li><small class="hint">规定中间态的组织方式，检验改变层级能否控制波及范围。</small><a href="https://arxiv.org/abs/2606.22527" target="_blank" rel="noopener noreferrer" lang="en">Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories <span>↗</span></a></li></ol></details>
- </article><div class="turn"><a href="02.html"><small>上一讲</small>只换解码器，就能改变生成质量</a><a href="index.html#c03" title="八讲目录" aria-label="八讲目录">目录</a><a href="04.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>一步生成，网络的每一层都在去噪吗？</a></div>
+<p>有了区域，还能做一件缩小图像不太好做的事。保留各区域的代表特征，把边界上的几个格子从耳朵划给背景，耳朵就短了。反过来，保留格子的归属，把这一块的特征换掉，才有机会单独改它的内容。原文做了不同层级的特征替换，改到很细的层级时，甚至可以主要换掉鼻子。</p>
+<p>这里的部件是研究者先用特征和位置聚类，再教生成器去学的。普通 DiT 自己会把什么当成一个部件，我反倒想从它犯的错里找。</p>
+<h2 id="s3">手挪开以后，杯子怎么办</h2>
+<p><a class="cite" id="paper-2602-11401" href="https://arxiv.org/abs/2602.11401" title="Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation" target="_blank" rel="noopener noreferrer">Latent Forcing</a> 在像素误差相当的两张预测里，挑出过主体位置还拿不准和轮廓已经相当明确的例子。<a class="cite" id="paper-2610-11751" href="https://arxiv.org/abs/2610.11751" title="Dino Forcing Flow Models: Do not denoise what you can predict" target="_blank" rel="noopener noreferrer">DINO Forcing</a> 做了相反方向的尝试，扰动中间预测的特征，成图变了不少，末尾的特征仍能认对类别。</p>
+<p>一个按像素数错了多少，一个按类别看还对不对。中间漏掉了一件我觉得更关乎结构的事。改了这里，别处有哪些地方理应跟着改？</p>
+<p>假设一只手握着玻璃杯。把手指挪开，原先挡住的杯沿要接起来，玻璃上的反光也该变。要是模型只改了手指那一小块，其余像素分毫没动，凭局部编辑的保留率，它表现得好极了。可惜玻璃上还映着一根已经不存在的手指。</p>
+<p>我愿意把这种依赖也算到结构里。它有方向，甚至会越过物体边界。手挪开了，倒影得动。只把玻璃换成磨砂的，手大可以留在原处。</p>
+<p>手指和杯子这个例子倒可以做成实验。拿同一组手势，换上透明玻璃杯和不反光的纸杯，分别把食指抬起来。杯身上特意留一行小字。要保留的是那行字的内容，要消失的是手指的倒影。假如换成纸杯，原本需要重画的地方又该少一些。比起把杯身上的变化统统算成损失，我更想知道模型会不会随材质改变它动笔的范围。</p>
+<p>这让我想试一种稍微不同的生成次序。先让模型决定谁挡住了谁，什么东西握在谁的手里，哪些区域应该共用一个光源。允许它边画边修正轮廓。至于用多大的特征图来记这些关系，可以晚点再选。</p>
+<p>毕竟写下 x² 的时候，纸上的 2 究竟有多大，我还没想好。它得待在右上角，这件事倒是早就定了。</p></div>
+ <details id="sources"><summary>论文与选读理由　<small>5 篇论文</small></summary><ol><li><small class="hint">低频先含有信息，是否就该先把它完全生成好？</small><a href="https://arxiv.org/abs/2607.28760" target="_blank" rel="noopener noreferrer" lang="en">WaiT for the Signal: Simple Frequency-Aware Flow-Matching <span>↗</span></a></li><li><small class="hint">同类照片按位置平均，什么在求平均时被混到了一起。</small><a href="https://arxiv.org/abs/2611.38522" target="_blank" rel="noopener noreferrer" lang="en">Semantic Detour Flow: Pixel Diffusion that Decides Semantics First <span>↗</span></a></li><li><small class="hint">先保存各图块属于哪个部件，再看区域内部的特征能简化到什么程度。</small><a href="https://arxiv.org/abs/2606.22527" target="_blank" rel="noopener noreferrer" lang="en">Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories <span>↗</span></a></li><li><small class="hint">同等像素误差的预测可以有不同的空间布局。</small><a href="https://arxiv.org/abs/2602.11401" target="_blank" rel="noopener noreferrer" lang="en">Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation <span>↗</span></a></li><li><small class="hint">类别正确仍不能判定物体间的依赖保留了多少。</small><a href="https://arxiv.org/abs/2610.11751" target="_blank" rel="noopener noreferrer" lang="en">Dino Forcing Flow Models: Do not denoise what you can predict <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="02.html"><small>上一讲</small>生成模型究竟能从重建中学到什么？</a><a href="index.html#c03" title="八讲目录" aria-label="八讲目录">目录</a><a href="04.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>一步生成，省掉的那些步去哪了？</a></div>
  <dialog aria-label="论文原图"><button type="button" class="close" aria-label="关闭" autofocus>×</button><img alt=""><p></p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 ↑</a></footer></body></html>

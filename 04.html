@@ -1,42 +1,46 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>一步生成，网络的每一层都在去噪吗？ · 一步生成｜图像生成这一年</title><meta name="description" content="同一个模型，按区间终点读出时，图像先清晰再模糊。改成预测干净图像，趋势就变了。能凭中间图确定每一层对应的采样时间吗？">
-<meta name="theme-color" content="#fcfcfa"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/04.html">
-<meta property="og:title" content="一步生成，网络的每一层都在去噪吗？ · 一步生成｜图像生成这一年"><meta property="og:description" content="同一个模型，按区间终点读出时，图像先清晰再模糊。改成预测干净图像，趋势就变了。能凭中间图确定每一层对应的采样时间吗？">
-<meta property="og:image" content="https://yetbye.github.io/imagegen-2026/figures/04.png"><meta property="og:image:alt" content="Depth as Time · 图 6b，换算区间终点和干净图像"><meta property="og:image:width" content="2035"><meta property="og:image:height" content="1520"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/04.html">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="一步生成，网络的每一层都在去噪吗？ · 一步生成｜图像生成这一年"><meta name="twitter:description" content="同一个模型，按区间终点读出时，图像先清晰再模糊。改成预测干净图像，趋势就变了。能凭中间图确定每一层对应的采样时间吗？"><meta property="og:type" content="article">
+<title>一步生成，省掉的那些步去哪了？ · 一步生成｜图像生成这一年</title><meta name="description" content="网络内部算出的东西，一张中间图能保留多少？我想把几次内部循环换成几步采样，看同样的计算能否换来同样的结果。">
+<meta name="theme-color" content="#fcfbf6"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/04.html">
+<meta property="og:title" content="一步生成，省掉的那些步去哪了？ · 一步生成｜图像生成这一年"><meta property="og:description" content="网络内部算出的东西，一张中间图能保留多少？我想把几次内部循环换成几步采样，看同样的计算能否换来同样的结果。">
+<meta property="og:image" content="https://yetbye.github.io/imagegen-2026/prints/04.png"><meta property="og:image:alt" content="浅蓝到深蓝的三道身影，重叠成一次跳跃。"><meta property="og:image:width" content="1536"><meta property="og:image:height" content="1024"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/04.html">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="一步生成，省掉的那些步去哪了？ · 一步生成｜图像生成这一年"><meta name="twitter:description" content="网络内部算出的东西，一张中间图能保留多少？我想把几次内部循环换成几步采样，看同样的计算能否换来同样的结果。"><meta property="og:type" content="article">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
 <body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top">YETBYE <span>/</span> <b>IMAGEGEN</b></a>
  <nav id="nav"><a href="index.html#contents">八讲目录</a><a href="papers.html">论文索引</a><a href="index.html#end">关于选文</a></nav>
  <div class="tools"><button class="size" aria-label="放大正文" aria-pressed="false">文<span>大</span></button>
  <button class="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">菜单</button></div></header>
 <main id="main">
- <article><div class="front"><a href="index.html#c04">图像生成这一年</a><small>第四讲 <i></i> 一步生成</small><h1>一步生成，网络的每一层都在去噪吗？</h1></div>
- <div class="sections"><a href="#s1"><b>01</b>同一层可以读出两种去噪过程</a><a href="#s2"><b>02</b>换一层和删一层，差别有多大？</a><a href="#s3"><b>03</b>多算几层，能换成多采几步吗？</a></div>
- <div class="prose"><p>一步生成的逐层可视化，往往和多步采样放在一起。图像都在逐渐变清楚。凭这一点，就能把网络深度当成采样时间吗？</p>
-<p>我会先查下一层到底收到了什么。推理时传下去的是隐状态。我们看到的中间图，通常是研究者提前接上末层的输出头，额外算出来的。哪怕隐状态完全相同，换个读出公式，图像变清晰的先后次序都可能改变。</p>
-<h2 id="s1">同一层可以读出两种去噪过程</h2>
-<p><a class="cite" id="paper-2610-03626" href="https://arxiv.org/abs/2610.03626" title="Depth as Time in One-Step Generative Models" target="_blank" rel="noopener noreferrer">Depth as Time</a> 把输出头逐层接到 FLUX-schnell 和 MeanFlow 上。做一步生成时，两者的预测都逐渐接近最终图像。在 FLUX 上另拟合一个线性探针，只教它用末层特征复现原输出，冻结后拿到前面的层去测，趋势仍在。随机探针复现不了。</p>
-<p>如果只看这组结果，把深度理解成时间相当合理。麻烦出在同一个 MeanFlow 改用多步采样之后。</p>
-<p>假设这一次前向负责从时刻 t 走到 r，终点还带噪声。某层读出的平均速度是 u。按照模型接到的任务，估计的终点是 xₜ − (t − r)u。要看它已经推断出多少干净图像，也可以将速度外推至零时刻，算 xₜ − tu。模型没有重跑，连 u 都没变。</p>
-<p>按前一种方式读，第一步的区间终点预测在中间层最清楚，越往后噪声越多。外推到零时刻的预测则整体上继续变清楚。</p>
+ <article><div class="front"><div><a href="index.html#c04">图像生成这一年</a><small>第四讲 <i></i> 一步生成</small><h1><span>一步生成，</span><span>省掉的那些步去哪了？</span></h1></div>
+ <figure class="opener"><button type="button" aria-label="放大题图" aria-haspopup="dialog"><img src="prints/04.png" width="1536" height="1024" alt="浅蓝到深蓝的三道身影，重叠成一次跳跃。" fetchpriority="high"></button><figcaption>一次跳跃，可以留下几道身影。 · AI 辅助绘制</figcaption></figure></div>
+ <div class="sections"><a href="#s1"><b>01</b>同一层，能读出两张图</a><a href="#s2"><b>02</b>把这一层换掉，再把它删掉</a><a href="#s3"><b>03</b>多算几层，还是多采几步</a></div>
+ <div class="prose"><p>如果一步就能生成图像，扩散模型以前那么多步究竟在做什么？</p>
+<p>对一个几十层的 Transformer 而言，所谓一步，仅仅意味着调用了一次网络。有人把每一层的结果解码出来，发现从噪声到图像，网络内部好像又走了一遍扩散过程。这个解释很吸引人。可要是把其中几层省下来，换成几次额外的采样，效果会一样吗？</p>
+<p>要做这个交换，得先看两次计算之间传递的东西。多步采样时，求解器拿到网络的预测，算出下一个时刻的输入。网络内部，下一层直接拿到上一层的隐状态。我们在论文里看到的那一排中间图，有些在模型正常运行时根本没算过。</p>
+<h2 id="s1">同一层，能读出两张图</h2>
+<p><a class="cite" id="paper-2610-03626" href="https://arxiv.org/abs/2610.03626" title="Depth as Time in One-Step Generative Models" target="_blank" rel="noopener noreferrer">Depth as Time</a> 里有一组很容易看出区别的图。拿 MeanFlow 做分段采样，先从纯噪声出发，走到一个还带噪声的位置。把网络末尾的输出头提前接到中间层，读出一个平均速度。</p>
+<p>同一个速度能算出两张图。按这一步规定的时间长度往前走，得到这一步的终点。再大胆一点，假定沿途不用变速，一直推到噪声为零，就有了对干净图像的估计。</p>
 <figure class="plate" id="figure"><div class="panels p1"><button type="button" title="放大原图" aria-label="放大原图，Depth as Time · 图 6b，换算区间终点和干净图像" aria-haspopup="dialog"><img src="figures/04.png" width="2035" height="1520" alt="Depth as Time · 图 6b，换算区间终点和干净图像" loading="lazy"></button></div>
  <figcaption>MeanFlow 在 ImageNet 上分段采样时的逐层读出。按区间终点读出，图像在到达末层之前已最清晰。图中两种读出各用不同样本展示，只比较各行随深度变化的趋势。<small><a href="https://arxiv.org/html/2610.03626v3#S4.F6.sf2">Depth as Time · 图 6b ↗</a>　Arnold Caleb Asiimwe, William Yang, Sanghyuk Chun, Esin Tureci, Olga Russakovsky　<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></figcaption></figure>
-<p>这个现象连速度方向的变化都用不着。假设真实轨迹匀速，任务只要求走完全程的三分之一，中间层把速度高估了三倍，算出的区间终点刚好是一张干净图。后续层把幅值纠正过来，预测自然重新带噪。拿清晰度选提前退出的位置，反而会偏爱把区间速度估错的那一层。</p>
-<p>我愿意把层间变化解释成对输出的逐次修正。要把每一层对应到确定的噪声水平，光凭这一排中间图，连先后顺序都定不下来。</p>
-<h2 id="s2">换一层和删一层，差别有多大？</h2>
-<p>保留输入和后半段网络，把靠后的一个块换成前面任意一个块。若相邻层做的事相近，借用邻层应当比借用很早的层损失小。还需要一个对照，直接跳过这个块。</p>
-<p>Depth as Time 在 MeanFlow 上选了靠后的一个位置。换上紧邻的前一块，生成分布比直接跳过这一块更接近原模型。换成很早的块，偏差比直接跳过还大。在 <a class="cite" id="paper-2602-04770" href="https://arxiv.org/abs/2602.04770" title="Generative Modeling via Drifting" target="_blank" rel="noopener noreferrer">Drifting</a> 上，同一组研究者换遍前面的块，分布偏差彼此接近。跳过该块，偏差也差不多。如果没有这个对照，我会把 Drifting 的结果读成各层可以互换。现在连替换是否优于删除都说不准。</p>
-<p>这两个模型接到的训练任务本来就不同。MeanFlow 得根据区间回答平均速度。Drifting 只要求一次输出的样本分布匹配数据，在训练时依据样本间的吸引和排斥更新生成器。中间层没有给定的输运区间。两种模型都能一步生成，沿深度却读不出同一套规律。</p>
-<p>更直接的做法是训练时就让各层共享参数。保持计算次数不动，给同一个块额外输入它在网络里的深度区间。删掉这项条件，MeanFlow 小图实验的 FID 翻了一倍多。可见即便参数完全相同，区分计算所处的阶段仍有用。</p>
-<p>若据此认定 Drifting 各层更像，压缩起来应当容易，结果又会猜反。把两个模型都蒸馏成带深度条件的共享块，参数压缩比例相近，Drifting 的生成质量损失更大。它的隐状态范数随深度涨得快得多，作者连蒸馏目标都改成了归一化后的方向。单凭换层实验，推不出哪套权重更适合共享。</p>
-<h2 id="s3">多算几层，能换成多采几步吗？</h2>
-<p><a class="cite" id="paper-2609-40305" href="https://arxiv.org/abs/2609.40305" title="Looped Diffusion Transformer" target="_blank" rel="noopener noreferrer">Looped-DiT</a> 是多步模型，恰好可以独立调整这两项。拿同一份权重，关闭一步内的额外循环，把省下的运算量全部用来增加采样步数。单张图的推理预算相当，保留内部循环的文生图表现更好。再给每轮循环都加上预测监督，提前退出的损失才明显缩小。</p>
-<p>这里有个训练上的差别。增加采样步数，每次都要把当前结果压缩成下一步规定的输入。多算几层，隐状态里尚未体现在图像预测上的信息仍然可用。两者能否互换，取决于中间输出保留了什么。</p>
-<p>检验这种差别，可以暂时不解码。<a class="cite" id="paper-2610-37110" href="https://arxiv.org/abs/2610.37110" title="A First-Step Bias Restores Lost Diversity in Diffusion Model Distillation" target="_blank" rel="noopener noreferrer">ReSeed</a> 冻结少步学生，只给首步各个块的输出加偏置。每个种子加的都是同一份。当偏置加在首步终点上时，两个种子的终点相减，偏置严格抵消。加在网络内部，后续层对同一改动的响应随输入变化。训练后，学生对种子变化的响应越接近教师，最终图像的多样性往往也越好。</p>
-<p>这也是我更看重 <a class="cite" id="paper-2610-20331" href="https://arxiv.org/abs/2610.20331" title="Are We Overthinking One-Step Generation?" target="_blank" rel="noopener noreferrer">Priming</a> 里雅可比实验的缘故。重建预训练刚结束，用纯噪声生成的图还很差。在预训练结束的检查点上，先计算最优传输损失对特征的梯度，提取主要方向。仍用这份权重，量每个方向上输出对参数的敏感程度，再除掉不同模型整体响应强弱的影响。响应较强的初始化，经过相同次数的后训练，结果更好。</p>
-<p>往后再看一步模型的逐层可视化，我希望旁边多一条曲线。如果某层输出头的雅可比有非平凡的零空间，就沿其中的方向扰动隐状态，另选相对范数相同的随机扰动作对照。逐渐减小扰动，观察中间读出的变化是否降到二阶，而最终图像仍有一阶变化。若是，后续网络用到了当前输出头在一阶上忽略的信息。</p></div>
- <details id="sources"><summary>论文与选读理由　<small>5 篇论文</small></summary><ol><li><small class="hint">同一隐状态的两种读出，以及替换、跳过和共享参数时的不同结果。</small><a href="https://arxiv.org/abs/2610.03626" target="_blank" rel="noopener noreferrer" lang="en">Depth as Time in One-Step Generative Models <span>↗</span></a></li><li><small class="hint">解释为何匹配终点分布的网络不受区间速度任务约束。</small><a href="https://arxiv.org/abs/2602.04770" target="_blank" rel="noopener noreferrer" lang="en">Generative Modeling via Drifting <span>↗</span></a></li><li><small class="hint">固定权重和推理运算量，直接交换隐状态循环和额外采样。</small><a href="https://arxiv.org/abs/2609.40305" target="_blank" rel="noopener noreferrer" lang="en">Looped Diffusion Transformer <span>↗</span></a></li><li><small class="hint">用相同偏置对不同种子的差异化影响，检验中间改动传到终点的方式。</small><a href="https://arxiv.org/abs/2610.37110" target="_blank" rel="noopener noreferrer" lang="en">A First-Step Bias Restores Lost Diversity in Diffusion Model Distillation <span>↗</span></a></li><li><small class="hint">把目前能生成什么和参数更新后容易生成什么分别测量。</small><a href="https://arxiv.org/abs/2610.20331" target="_blank" rel="noopener noreferrer" lang="en">Are We Overthinking One-Step Generation? <span>↗</span></a></li></ol></details>
- </article><div class="turn"><a href="03.html"><small>上一讲</small>能定位概念的特征，未必适合编辑</a><a href="index.html#c04" title="八讲目录" aria-label="八讲目录">目录</a><a href="05.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>笔直的轨迹也会有一步采样误差</a></div>
+<p>看第一步。按区间终点来算，有一层特别清楚，再往后算几层，噪声又出来了。用同一批速度估计干净图像，整体上却是越往后越清楚。</p>
+<p>这个现象连速度方向的变化都用不着。假设一次只要求走完全程的三分之一，轨迹匀速，中间层把速度估成了真实值的三倍。此时按规定的区间算，落点是一张干净图。后面的层把速度估准了，图也就重新带上了噪声。</p>
+<p>如果按图像清晰度决定在哪一层提前退出，我会选中把速度估错的那一层。</p>
+<h2 id="s2">把这一层换掉，再把它删掉</h2>
+<p>我更在意的是同一批作者在 MeanFlow 和 <a class="cite" id="paper-2602-04770" href="https://arxiv.org/abs/2602.04770" title="Generative Modeling via Drifting" target="_blank" rel="noopener noreferrer">Drifting</a> 上观察到的差别。两者都能一步生成。前者要根据给定区间预测平均速度，后者在训练时根据真实样本和生成样本在特征空间里的相对位置改进输出。没人给 Drifting 的中间层指定过一段采样时间。</p>
+<p>选网络里一个靠后的位置，轮流借前面的块来算这一次。对 MeanFlow 来说，借紧挨着的上一块，比借很早的块好得多。Drifting 对借哪一块几乎没什么偏好。</p>
+<p>读到这里，很容易猜 Drifting 的各层在重复做相似的计算。于是作者又做了一次，干脆让这个位置什么也不算，原样把输入交给下一层。</p>
+<p>在 Drifting 上，跳过这块，生成分布相对原模型的偏差，跟借前面一块来算差不多。MeanFlow 的结果有了清楚的次序。借邻层比跳过好，借很早的层还不如跳过。</p>
+<p>我愿意据此猜测，训练目标也在影响网络怎么使用自己的深度。两套网络的训练配置各有差异，因果还要另做对照。有一点可以先确定下来。连删掉与替换都分不清的实验，拿来证明各层在重复计算，证据太弱了。</p>
+<h2 id="s3">多算几层，还是多采几步</h2>
+<p>开头那个交换，<a class="cite" id="paper-2609-40305" href="https://arxiv.org/abs/2609.40305" title="Looped Diffusion Transformer" target="_blank" rel="noopener noreferrer">Looped-DiT</a> 做过。这是个多步文生图模型，一次前向里，中间一组块会循环使用。固定训练好的权重，关掉额外循环，省下的计算全部用来增加采样步数。在论文测试的预算范围里，保留循环的效果更好。</p>
+<p>有个细节很关键。训练时，每轮循环的结果都会经过后半段网络，拿同一张干净图做监督。轮到下一次循环，模型接着用的依旧是上一轮更新过的图像和文字隐状态。中途先把图画对，和下一轮只准用这张图继续算，是两种相差很大的训练要求。</p>
+<p>哪怕是极简单的改动，放在输出前后也有区别。<a class="cite" id="paper-2610-37110" href="https://arxiv.org/abs/2610.37110" title="A First-Step Bias Restores Lost Diversity in Diffusion Model Distillation" target="_blank" rel="noopener noreferrer">ReSeed</a> 冻结一个少步学生，只在第一步给各个块加可学习的偏置。同一句提示，换两个种子，把第一步的结果相减。若直接给这一步的终点加同一个偏置，相减时它就消掉了。加在网络里，后续计算对这份偏置的响应会随输入变化。作者用这个办法恢复了学生丢掉的一部分多样性。</p>
+<p>对隐状态加偏置，可以看出网络对不同种子的反应。把改动施加在参数上，还有机会提前看出哪份权重更好训。第二讲说到 <a class="cite" id="paper-2610-20331" href="https://arxiv.org/abs/2610.20331" title="Are We Overthinking One-Step Generation?" target="_blank" rel="noopener noreferrer">Priming</a> 刚做完重建预训练，给它纯噪声，生成的图还很差。作者专挑分布损失希望改变图像特征的那些方向，量了一下特征对参数的响应。比较几种初始化，在这些方向上相对更容易改变的网络，经过同样长的后训练，生成效果也往往更好。</p>
+<p>可这两种干预都发生在网络里。真要决定跨步传什么，我还想多做一次比较。假定网络已经算出了两件物体的遮挡关系，手头这张带噪的中间图还很难辨认它们。也有另一种解释，关系已经编码在图里，只是人眼看不出来。得把这两种情况分开。</p>
+<p>我想给逐层解码补一个实验。如果输出头的局部雅可比存在非平凡的零空间，就在里面找一个方向，沿它轻微改变某层隐状态，让当前输出头读出的图像在一阶近似下完全不变。再看末层图像。逐渐减小扰动，如果中间图的变化已经小到二阶，末层仍有一阶变化，就找到了后续计算在用、当前图像没能表达的信息。</p>
+<p>到这一步仍然不能排除，后面几层已经把这份信息写回了本步输出。接下来我会训练一个模型，让下一次采样还能额外读到这些方向上的分量。另训一个相同规模的模型，照样传，传之前把同一提示下不同种子的状态打乱。两边的输入维度和开销都相同。保留配对的那组若能在遮挡关系上少出错，我才愿意为跨步传递付这笔计算量。</p>
+<p>哪些状态应当跨步保存，哪些值得解码后重新输入，恐怕比一步和多步的划分更有意思。</p></div>
+ <details id="sources"><summary>论文与选读理由　<small>5 篇论文</small></summary><ol><li><small class="hint">同一个速度读出两种中间图，再用跳过一层作对照，检验换层实验能说明什么。</small><a href="https://arxiv.org/abs/2610.03626" target="_blank" rel="noopener noreferrer" lang="en">Depth as Time in One-Step Generative Models <span>↗</span></a></li><li><small class="hint">说明只对生成分布提出要求的一步模型，和预测指定区间位移的模型各接受了什么监督。</small><a href="https://arxiv.org/abs/2602.04770" target="_blank" rel="noopener noreferrer" lang="en">Generative Modeling via Drifting <span>↗</span></a></li><li><small class="hint">在同一份权重下把循环计算换成额外采样，核对中间监督用的输出与下一轮接收的状态。</small><a href="https://arxiv.org/abs/2609.40305" target="_blank" rel="noopener noreferrer" lang="en">Looped Diffusion Transformer <span>↗</span></a></li><li><small class="hint">给所有种子加同一偏置，检验它放在首步内部和首步终点时对种子间差异的影响。</small><a href="https://arxiv.org/abs/2610.37110" target="_blank" rel="noopener noreferrer" lang="en">A First-Step Bias Restores Lost Diversity in Diffusion Model Distillation <span>↗</span></a></li><li><small class="hint">用后训练前的雅可比响应说明，单看当前图像会漏掉模型在下一次更新时能做的事。</small><a href="https://arxiv.org/abs/2610.20331" target="_blank" rel="noopener noreferrer" lang="en">Are We Overthinking One-Step Generation? <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="03.html"><small>上一讲</small>先画结构，再补细节。什么算结构？</a><a href="index.html#c04" title="八讲目录" aria-label="八讲目录">目录</a><a href="05.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>生成真的需要一条直线吗？</a></div>
  <dialog aria-label="论文原图"><button type="button" class="close" aria-label="关闭" autofocus>×</button><img alt=""><p></p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 ↑</a></footer></body></html>

@@ -28,7 +28,7 @@ if(dialog){
   img.height=Number(source.getAttribute('height'))
   img.src=source.getAttribute('src')
   img.alt=source.alt
-  dialog.querySelector('p').textContent=source.alt
+  dialog.querySelector('p').textContent=button.closest('.opener')?.querySelector('figcaption')?.textContent||source.alt
   dialog.showModal()
  }
  dialog.onclick=()=>dialog.close()
@@ -78,4 +78,15 @@ if($('.library')){
  input.oninput=select.onchange=filter
  $('#empty button').onclick=()=>{input.value=select.value='';filter();input.focus()}
  window.addEventListener('pageshow',filter)
+}
+
+if($('.sections')){
+ const links=$$('.sections a')
+ const headings=links.map(a=>document.getElementById(a.hash.slice(1)))
+ function markSection(){
+  const current=headings.findLastIndex(h=>h.getBoundingClientRect().top<innerHeight*.32)
+  links.forEach((a,i)=>a.classList.toggle('active',i===current))
+ }
+ document.addEventListener('scroll',markSection,{passive:true})
+ markSection()
 }

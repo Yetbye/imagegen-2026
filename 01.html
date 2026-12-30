@@ -1,43 +1,45 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>类别已知，DINO 还帮扩散模型学到了什么？ · 表征的作用｜图像生成这一年</title><meta name="description" content="只用类均值，训练收益只剩一成多。减掉类均值，反而还剩八成。哪部分表征让高噪声下的预测开始依赖具体样本？">
-<meta name="theme-color" content="#fcfcfa"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/01.html">
-<meta property="og:title" content="类别已知，DINO 还帮扩散模型学到了什么？ · 表征的作用｜图像生成这一年"><meta property="og:description" content="只用类均值，训练收益只剩一成多。减掉类均值，反而还剩八成。哪部分表征让高噪声下的预测开始依赖具体样本？">
-<meta property="og:image" content="https://yetbye.github.io/imagegen-2026/figures/01.png"><meta property="og:image:alt" content="Semantic Detour Flow · 图 8，真实图像与首步预测的类均值"><meta property="og:image:width" content="793"><meta property="og:image:height" content="233"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/01.html">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="类别已知，DINO 还帮扩散模型学到了什么？ · 表征的作用｜图像生成这一年"><meta name="twitter:description" content="只用类均值，训练收益只剩一成多。减掉类均值，反而还剩八成。哪部分表征让高噪声下的预测开始依赖具体样本？"><meta property="og:type" content="article">
+<title>多学一个任务，为什么反而学得更快？ · 表征的作用｜图像生成这一年</title><meta name="description" content="类别已经给了。把每张图的 DINO 特征换成同一类的平均值，训练加速的好处却丢了大半。">
+<meta name="theme-color" content="#fcfbf6"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/01.html">
+<meta property="og:title" content="多学一个任务，为什么反而学得更快？ · 表征的作用｜图像生成这一年"><meta property="og:description" content="类别已经给了。把每张图的 DINO 特征换成同一类的平均值，训练加速的好处却丢了大半。">
+<meta property="og:image" content="https://yetbye.github.io/imagegen-2026/prints/01.png"><meta property="og:image:alt" content="猫纵身扑向朱红色小球，轮廓里是蓝色山峦与一棵松树。"><meta property="og:image:width" content="1536"><meta property="og:image:height" content="1024"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/01.html">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="多学一个任务，为什么反而学得更快？ · 表征的作用｜图像生成这一年"><meta name="twitter:description" content="类别已经给了。把每张图的 DINO 特征换成同一类的平均值，训练加速的好处却丢了大半。"><meta property="og:type" content="article">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
 <body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top">YETBYE <span>/</span> <b>IMAGEGEN</b></a>
  <nav id="nav"><a href="index.html#contents">八讲目录</a><a href="papers.html">论文索引</a><a href="index.html#end">关于选文</a></nav>
  <div class="tools"><button class="size" aria-label="放大正文" aria-pressed="false">文<span>大</span></button>
  <button class="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">菜单</button></div></header>
 <main id="main">
- <article><div class="front"><a href="index.html#c01">图像生成这一年</a><small>第一讲 <i></i> 表征的作用</small><h1>类别已知，DINO 还帮扩散模型学到了什么？</h1></div>
- <div class="sections"><a href="#s1"><b>01</b>类别特别好认时，预测可能完全不依赖种子</a><a href="#s2"><b>02</b>离开纯噪声以后，什么最先变了？</a><a href="#s3"><b>03</b>需要领先多久，需要单独采样吗？</a></div>
- <div class="prose"><p>在 ImageNet 类条件生成里，类别从一开始就给了。扩散模型去学 DINO 特征，究竟多学到了什么？<a class="cite" id="paper-2611-38522" href="https://arxiv.org/abs/2611.38522" title="Semantic Detour Flow: Pixel Diffusion that Decides Semantics First" target="_blank" rel="noopener noreferrer">Semantic Detour Flow</a> 的作者把每张图的特征减去所属类别的均值，再补回全局均值。以同等训练预算下完整方法相对像素基线的 FID 降幅为准，去掉类均值仍能保留 81.6% 的收益。反过来，每类只用一份平均特征，收益只剩 13.5%。</p>
-<p>我对「先确定语义，再生成细节」最大的疑问在这里。类别已经确定，物体的位置、朝向和形状还可以各不相同。把同类样本压成一个原型，收益就损失了大半。哪些类内差异起作用，单看类别准确率还分不清。</p>
-<h2 id="s1">类别特别好认时，预测可能完全不依赖种子</h2>
-<p><a class="cite" id="paper-2510-11690" href="https://arxiv.org/abs/2510.11690" title="Diffusion Transformers with Representation Autoencoders" target="_blank" rel="noopener noreferrer">RAE</a> 直接在冻结的视觉编码器输出上训练扩散模型，采样结束才解码成图。考虑这种潜空间里的理想去噪器。输入纯噪声，要求它预测干净特征。此时它能依赖的只有类别，平方误差下最优的预测恰好就是类均值。换个随机种子，最优答案也一样。分类正确率接近满分，预测对种子的依赖可以恰好为零。这两个结果并不冲突。</p>
-<p>同样做一次平均，像素空间的结果很模糊。位置、姿态有差别，平均以后边界消失。换到 DINO 空间，特征均值比单张真图还容易分类。Detour 据此设计了一条直接生成像素的路径。高噪声时，训练信号主要来自特征，随后像素的权重逐渐增加。</p>
+ <article><div class="front"><div><a href="index.html#c01">图像生成这一年</a><small>第一讲 <i></i> 表征的作用</small><h1><span>多学一个任务，</span><span>为什么反而学得更快？</span></h1></div>
+ <figure class="opener"><button type="button" aria-label="放大题图" aria-haspopup="dialog"><img src="prints/01.png" width="1536" height="1024" alt="猫纵身扑向朱红色小球，轮廓里是蓝色山峦与一棵松树。" fetchpriority="high"></button><figcaption>即使把山景全换掉，仍看得出猫要扑向哪里。 · AI 辅助绘制</figcaption></figure></div>
+ <div class="sections"><a href="#s1"><b>01</b>知道是猫，还差什么</a><a href="#s2"><b>02</b>让特征早一点，早多少</a><a href="#s3"><b>03</b>这份表征用完了怎么办</a></div>
+ <div class="prose"><p>嫌扩散模型训练慢，REPA 想出来的办法居然是再给它加一道题。原来只要学会去噪，现在还要从中间层预测干净图像的视觉表征。多学了一个任务，生成质量倒是更早达到了原来的水平。</p>
+<p>沿着这个想法走到 <a class="cite" id="paper-2510-11690" href="https://arxiv.org/abs/2510.11690" title="Diffusion Transformers with Representation Autoencoders" target="_blank" rel="noopener noreferrer">RAE</a>，干脆把扩散模型搬到视觉编码器的输出上训练。一个图块动辄上千个通道，和以前用的 VAE 相比，压缩得实在不算狠。把负责输出的网络做宽，训练却可以收敛得很快。</p>
+<p>如果单凭一张图还剩多少个数来估计生成的难度，这两件事都挺难解释。我想换个问法。多预测出来的那些数，替后面省了多少事？</p>
+<h2 id="s1">知道是猫，还差什么</h2>
+<p>把同类照片一张张摞起来，在每个位置上取平均。下面这排图里，我勉强能猜出披萨。左边第一张，遮住上面的字，怎么也看不出平均之前是一张张金毛犬的照片。</p>
 <figure class="plate" id="figure"><div class="panels p1"><button type="button" title="放大原图" aria-label="放大原图，Semantic Detour Flow · 图 8，真实图像与首步预测的类均值" aria-haspopup="dialog"><img src="figures/01.png" width="793" height="233" alt="Semantic Detour Flow · 图 8，真实图像与首步预测的类均值" loading="lazy"></button></div>
  <figcaption>上排是同类真实照片的像素均值，下排是 JiT 从纯噪声出发的首步预测在多个种子上的均值。两排都保留了类别间的差别。这里平均的是图像，开头的消融平均的是特征。<small><a href="https://arxiv.org/html/2611.38522v2#A3.F8">Semantic Detour Flow · 图 8 ↗</a>　Quan Dao, Tuan Pham, Anh Nguyen, Duc Vu, Quyen Tran, Stephan Mandt, Dimitris Metaxas　<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></figcaption></figure>
-<p>这里有个影响判断的细节。给像素模型第一步的预测做分类，拿真图训练的线性探针几乎只能随机猜。仍用同样的探针，改在第一步的预测上训练，用没见过的随机种子测试，它能认对一半以上。像素预测含有多少类别信息，和真图上训出的分类器能读出多少，相差很远。</p>
-<p>开头的消融更彻底，直接替换训练路径及其速度目标里的特征，连总体方差也配平。给同一类的图减去同一个向量，图和图之间的特征差异按比例保留。用通道间的二阶统计量做分类，类别依然很好认。「类原型就足以解释加速」这条假设，很难再成立。至于类内差异里哪些成分有用，还得继续分。</p>
-<h2 id="s2">离开纯噪声以后，什么最先变了？</h2>
-<p>考虑一个简化的去噪问题。固定类别，把原图记为 x，特征记为 c。给定带噪特征 z = ε + s c，噪声 ε 是独立标准高斯，s 从零开始增大。我想知道最优的像素预测多快会偏离类均值。</p>
-<p>只看一阶项，条件期望满足</p>
-<p>E[x | z] = E[x] + s Cov(x, c) z + O(s²)。</p>
-<p>推导很短。给定 c，观测到 z 的高斯似然除去与 c 无关的因子，展开得到 1 + s zᵀc。用它给每张图加权求和，再除以权重之和，一阶项里就减掉了均值的乘积。</p>
-<p>给每个样本的特征减去同一个常数，交叉协方差不变。把特征全部换成同一个常数，这一项就消失了。于是原本在纯噪声处相同的一组像素预测，前一种情形下只要交叉协方差非零，就开始随观测分化，后一种情形下却没有一阶变化。</p>
-<p>Detour 的实际路径还有一项来自像素本身。它前面的系数在纯噪声端是时间的二阶小量，特征项随时间线性增加。把状态除以噪声系数，展开到一阶，正好就得到上面的形式。论文还把特征重排到像素网格、重新缩放，计算协方差时一并算进去即可。</p>
-<p>这只说明理想估计器能用上什么。实际网络按速度损失训练，像素预测头未必学到了条件期望。更不能从这个展开式推出训练快了多少。我会查的是特征里还带着很强的噪声时，像素预测里已经出现了哪些可用的结构。</p>
-<h2 id="s3">需要领先多久，需要单独采样吗？</h2>
-<p><a class="cite" id="paper-2602-11401" href="https://arxiv.org/abs/2602.11401" title="Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation" target="_blank" rel="noopener noreferrer">Latent Forcing</a> 在同一个模型上做了两次单步预测。一次只让像素带有信号，一次只让 DINO 特征带有信号。把两次预测相对原图的像素误差调到相同，特征那组已经能辨出物体的轮廓和相对位置，像素那组还存在大范围的位置偏差。</p>
-<p>把两路的噪声时刻独立抽样来训练，就能固定权重，在推理时交换去噪次序。特征先走很短一段，随后两路共同去噪，已经取得了调整次序的大部分收益。待像素本身足够清晰，再给更干净的特征，对像素预测的帮助很小。</p>
-<p>比较这类方法，我会先查两路信号的尺度。<a class="cite" id="paper-2603-16792" href="https://arxiv.org/abs/2603.16792" title="V-Co: A Closer Look at Visual Representation Alignment via Co-Denoising" target="_blank" rel="noopener noreferrer">V-Co</a> 里，只改特征幅度就能配出调整时间表后的信噪比。两种做法都有效。单看时间戳，判断不了哪一路更早提供了有用信号。</p>
-<p>既然只需提前一小段，保留一整条特征采样轨迹还有多少必要？<a class="cite" id="paper-2610-11751" href="https://arxiv.org/abs/2610.11751" title="Dino Forcing Flow Models: Do not denoise what you can predict" target="_blank" rel="noopener noreferrer">DINO Forcing</a> 每步从当前状态预测特征，下一步用作条件。只加这条反馈，生成就有改善。额外监督它预测原图，增益很小。改成预测 MAE 特征，再换成 DINO，差距才明显拉开。这些比较固定了反馈结构，能把反馈本身的收益与预测目标的收益分开。</p>
-<p>作者还固定生成种子，只在某一步把反馈特征扰动一次。强扰动的影响在采样前段达到最大，却又错开了最初几步。扰动刚开始时的预测，后续还有机会纠正。太晚才加扰动，成图已经很难改变。另测末步特征的分类准确率，变化却很小。论文把变化归在图像细节上。可同一类里，物体的位置、姿态都能大幅改变，分类仍然全对。</p>
-<p>我最想再做一次类内随机配对。重新训练 Detour，每次取一张图片，独立地从同一类里重抽一份特征。特征的类条件分布、均值、分类准确率都不受影响，图与特征在类内的总体交叉协方差却归零。若收敛照样快，图和特征之间的逐样本对应就没有我判断的那么重要。</p></div>
- <details id="sources"><summary>论文与选读理由　<small>5 篇论文</small></summary><ol><li><small class="hint">用类均值消融和探针重训，检验提前认出类别能否解释加速。</small><a href="https://arxiv.org/abs/2611.38522" target="_blank" rel="noopener noreferrer" lang="en">Semantic Detour Flow: Pixel Diffusion that Decides Semantics First <span>↗</span></a></li><li><small class="hint">交代在特征空间生成的做法，区分类均值与单个样本的预测。</small><a href="https://arxiv.org/abs/2510.11690" target="_blank" rel="noopener noreferrer" lang="en">Diffusion Transformers with Representation Autoencoders <span>↗</span></a></li><li><small class="hint">固定模型交换两路去噪先后，检查何时能从特征恢复空间结构。</small><a href="https://arxiv.org/abs/2602.11401" target="_blank" rel="noopener noreferrer" lang="en">Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation <span>↗</span></a></li><li><small class="hint">检查改变特征幅度和提前特征去噪的信噪比关系。</small><a href="https://arxiv.org/abs/2603.16792" target="_blank" rel="noopener noreferrer" lang="en">V-Co: A Closer Look at Visual Representation Alignment via Co-Denoising <span>↗</span></a></li><li><small class="hint">拆开反馈与监督内容，再用单步扰动检验预测对成图的影响。</small><a href="https://arxiv.org/abs/2610.11751" target="_blank" rel="noopener noreferrer" lang="en">Dino Forcing Flow Models: Do not denoise what you can predict <span>↗</span></a></li></ol></details>
- </article><div class="turn"><a href="index.html"><small>首页</small>图像生成这一年</a><a href="index.html#c01" title="八讲目录" aria-label="八讲目录">目录</a><a href="02.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>只换解码器，就能改变生成质量</a></div>
+<p>这让我很在意去噪初期那张模糊的预测。假如要画一只猫，猫耳朵有点虚，可能是细节还没画。也可能每只备选的猫耳朵都很清楚，只是没长在同一个地方。</p>
+<p>后一种情形下，给模型更多算力去学耳朵边缘的绒毛，恐怕很难让这张平均图清楚起来。</p>
+<p><a class="cite" id="paper-2611-38522" href="https://arxiv.org/abs/2611.38522" title="Semantic Detour Flow: Pixel Diffusion that Decides Semantics First" target="_blank" rel="noopener noreferrer">Semantic Detour Flow</a> 把同样的平均也拿到 DINO 空间里做了一遍。类均值拿去分类，准得出奇。在只给类别和纯噪声、用平方误差预测干净特征的理想情形下，这个均值恰好还是最优答案。换一颗种子，答案纹丝不动。光凭分类成绩看，最不懂得区分同类照片的预测器，在这里就可以拿满分。</p>
+<p>有意思的是把均值拿去训练。作者让生成路径在高噪声时先靠近 DINO 特征，再逐渐转向像素。现在同一类照片一律配同一份平均特征。以完整方法相对像素基线的 FID 降幅为准，同等训练预算下，只留下了 13.5% 的好处。反过来，从每张图的特征里扣掉本类均值，补回全局均值，保留了 81.6%。</p>
+<p>这后一个操作还留着别的类别线索。可有一样东西它几乎原封不动地保留下来了。随便挑两张同类照片，减去同一个向量，它们之间的差，除了配平方差时的缩放，一点没变。</p>
+<p>拿两张图来想就很直观。把一只猫从画面的左边挪到右边，类别没动，左边一大片地方却该还给背景了。这个位置上的差别，一旦做了类平均，和胡须的颜色、地毯的花纹一起全没了。消融做到这里，还分不清究竟舍掉了哪一样才这么吃亏。</p>
+<h2 id="s2">让特征早一点，早多少</h2>
+<p>要是能把同一个模型停在去噪途中，只给它多看一点特征，事情就好办了。<a class="cite" id="paper-2602-11401" href="https://arxiv.org/abs/2602.11401" title="Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation" target="_blank" rel="noopener noreferrer">Latent Forcing</a> 训练时让像素和特征各有自己的噪声时刻。同一份权重，推理时就能随意安排两边的进度。</p>
+<p>有一组比较，像素和特征轮流提供信号。两次对原图的估计，特意挑了像素均方误差相当的放在一起。只靠特征的那张，物体的轮廓、相对位置已经看得出来。只靠像素的那张，有些地方连主体该落在哪儿都还拿不准。</p>
+<p>两张图错得一样多。要我挑一张继续画，我会挑前一张。把一只耳朵从背景里挪回猫头上，旧位置要补背景，新位置要弄清楚它挡住了什么。耳朵在合适的地方，哪怕还糊着，周围不少像素已经可以跟着定下来了。</p>
+<p>于是很自然会想，索性把特征全部生成好再画。可把两边的进度一点点错开，特征只需先走很短一段，接着就可以和像素一起去噪，调整次序的收益大半已经到手。等像素自己足够清楚，再给它看更干净的特征，帮助就很有限了。</p>
+<p>要说清楚特征究竟领先了多少，光看时间戳还不够。<a class="cite" id="paper-2603-16792" href="https://arxiv.org/abs/2603.16792" title="V-Co: A Closer Look at Visual Representation Alignment via Co-Denoising" target="_blank" rel="noopener noreferrer">V-Co</a> 给出了两种调出相同信噪比的办法，移动时间表，或者放大特征的幅度。拿两套模型比较谁先学会了结构，我会先去翻它们各自怎么归一化输入。否则时间表明明相同，其中一套模型已经能看得清清楚楚了。</p>
+<h2 id="s3">这份表征用完了怎么办</h2>
+<p>既然用处集中在前面一小段，花力气维护一整条特征轨迹就有些奢侈了。<a class="cite" id="paper-2610-11751" href="https://arxiv.org/abs/2610.11751" title="Dino Forcing Flow Models: Do not denoise what you can predict" target="_blank" rel="noopener noreferrer">DINO Forcing</a> 每一步顺手猜一份特征，下一步拿回来用。光把反馈接通就有收益。再教它预测原图，进步很小。把目标换成 MAE 特征，再换成 DINO，差距才拉开。</p>
+<p>我喜欢它做的另一个实验。固定种子，挑某一步，把刚猜出来的特征弄乱一次，余下的步骤照走。强扰动对成图的影响在采样前段最大，偏偏又错开了开头几步。另做分类测试，末尾的特征还认得出原来那一类。</p>
+<p>论文把变化归到了细节上。我舍不得这么快就把它叫作细节。猫从蹲着变成跳起来，分类器也未必扣一分。</p>
+<p>我会给前面的特征均值实验再加一组。每次拿到一张猫的照片，另外随机抽一张同类的猫，把后者的 DINO 特征配给前者。这样，类别照旧，同类内部该有的差异一点没少。可特征里耳朵的位置，跟眼下要画的这只猫没什么关系了。连毛色、花纹也一起配错了。所以就算训练变慢，这一步也只能说明同一张图的配对有用。再试着只打乱本图特征的空间顺序，保留全部图块，才有机会把位置的作用看得更清楚。</p>
+<p>如果训练还是一样快，我就得重新考虑自己的解释。我愿意用来衡量一份表征的，是它一旦确定下来，能让多少尚未生成的内容变得容易预测。</p></div>
+ <details id="sources"><summary>论文与选读理由　<small>5 篇论文</small></summary><ol><li><small class="hint">表征维度升高以后，收敛为何仍能加快。</small><a href="https://arxiv.org/abs/2510.11690" target="_blank" rel="noopener noreferrer" lang="en">Diffusion Transformers with Representation Autoencoders <span>↗</span></a></li><li><small class="hint">区分类别原型和同类样本之间的特征差异。</small><a href="https://arxiv.org/abs/2611.38522" target="_blank" rel="noopener noreferrer" lang="en">Semantic Detour Flow: Pixel Diffusion that Decides Semantics First <span>↗</span></a></li><li><small class="hint">同样大的像素错误，哪一种已经能看清布局？再看特征需要领先多久。</small><a href="https://arxiv.org/abs/2602.11401" target="_blank" rel="noopener noreferrer" lang="en">Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation <span>↗</span></a></li><li><small class="hint">把时间表带来的变化与特征幅度带来的变化放在同一信噪比下看。</small><a href="https://arxiv.org/abs/2603.16792" target="_blank" rel="noopener noreferrer" lang="en">V-Co: A Closer Look at Visual Representation Alignment via Co-Denoising <span>↗</span></a></li><li><small class="hint">不单独采样特征，用反馈替代，再测成图对反馈的依赖。</small><a href="https://arxiv.org/abs/2610.11751" target="_blank" rel="noopener noreferrer" lang="en">Dino Forcing Flow Models: Do not denoise what you can predict <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="index.html"><small>首页</small>图像生成这一年</a><a href="index.html#c01" title="八讲目录" aria-label="八讲目录">目录</a><a href="02.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>生成模型究竟能从重建中学到什么？</a></div>
  <dialog aria-label="论文原图"><button type="button" class="close" aria-label="关闭" autofocus>×</button><img alt=""><p></p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 ↑</a></footer></body></html>
