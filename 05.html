@@ -1,38 +1,44 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>船走得直，怎么还会靠错岸？ · 什么是轨迹｜图像生成这一年</title><meta name="description" content="一条很直的航迹也会把船送错。更麻烦的是，若只看对岸的船只，有些错永远查不出来。">
-<meta name="theme-color" content="#fbf6ed"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/05.html">
-<meta property="og:title" content="船走得直，怎么还会靠错岸？ · 什么是轨迹｜图像生成这一年"><meta property="og:description" content="一条很直的航迹也会把船送错。更麻烦的是，若只看对岸的船只，有些错永远查不出来。">
-<meta property="og:image" content="https://yetbye.github.io/imagegen-2026/art/05.webp"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/05.html">
-<link rel="icon" href="mark.svg">
+<title>笔直的轨迹也会有一步采样误差 · 什么是轨迹｜图像生成这一年</title><meta name="description" content="轨迹几乎共线，粗积分的终点仍可能严重偏移。即使终点分布已经正确，把中间预测也拿来做分布匹配，反而会让模型继续改动它。">
+<meta name="theme-color" content="#fcfcfa"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/05.html">
+<meta property="og:title" content="笔直的轨迹也会有一步采样误差 · 什么是轨迹｜图像生成这一年"><meta property="og:description" content="轨迹几乎共线，粗积分的终点仍可能严重偏移。即使终点分布已经正确，把中间预测也拿来做分布匹配，反而会让模型继续改动它。">
+<meta property="og:image" content="https://yetbye.github.io/imagegen-2026/figures/05.png"><meta property="og:image:alt" content="eDMD · 图 A.1，相同终点分布下的相反更新"><meta property="og:image:width" content="840"><meta property="og:image:height" content="615"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/05.html">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="笔直的轨迹也会有一步采样误差 · 什么是轨迹｜图像生成这一年"><meta name="twitter:description" content="轨迹几乎共线，粗积分的终点仍可能严重偏移。即使终点分布已经正确，把中间预测也拿来做分布匹配，反而会让模型继续改动它。"><meta property="og:type" content="article">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
-<body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top" aria-label="Yetbye，回到封面"><img src="mark.svg" alt="">YETBYE</a>
- <nav id="nav"><a href="index.html#top">卷首</a><a href="index.html#contents">八讲目录</a><a href="papers.html">论文索引</a><a href="index.html#end">后记</a></nav>
+<body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top">YETBYE <span>/</span> <b>IMAGEGEN</b></a>
+ <nav id="nav"><a href="index.html#contents">八讲目录</a><a href="papers.html">论文索引</a><a href="index.html#end">关于选文</a></nav>
  <div class="tools"><button class="size" aria-label="放大正文" aria-pressed="false">文<span>大</span></button>
  <button class="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">菜单</button></div></header>
 <main id="main">
- <article><div class="front"><a href="index.html#c05">图像生成这一年</a><small>第五讲 <i></i> 什么是轨迹</small><h1>船走得直，怎么还会靠错岸？</h1></div>
- <div class="prose"><p>采样的轨迹拉成直线，还是少给了我一样东西。开船时量来的速度，能不能拿来算全程？</p>
-<p>设想水上留了一道笔直的白痕。开头走得快，临近码头慢慢收住。若只在开船时问一回速度，把它用足全程，船便要开到岸上去。照这个办法采样，路一点儿也没有弯，错在看了一眼表，以为沿途都是这个脚程。</p>
-<p>这笔错账，在练好的一张网上就可以重算。<a class="cite" id="paper-2607-11442" href="https://arxiv.org/abs/2607.11442" title="Velocity Scheduled Flow Matching" target="_blank" rel="noopener noreferrer">Velocity Scheduled Flow Matching</a> 留下原来的权重，连询问速度的总次数也照旧，只把那些时刻重新排了一遍。开头疏些，越靠近干净图像越密些，每一步乘回实际隔开的时长。在小图上，这样慢慢收住的几种排法，有的比等距采样好得多。</p>
-<p>有一种排得特别殷勤。到了岸边，几乎挪不了多远就要问一次。少给些步数，偏是它输了。留给末尾的那些小步，全要从开头支取。头一脚已经跨得太大了。</p>
-<p>船夫还得留心左右。两片柳叶一齐落水，起先挨得很近，过了一会儿，一片贴着木桩不动，一片已经绕到船背后去。看单独一片，路都不见得弯。</p>
-<p><a class="cite" id="paper-2605-06680" href="https://arxiv.org/abs/2605.06680" title="On the Role of Strain and Vorticity in Numerical Integration Error for Flow Matching" target="_blank" rel="noopener noreferrer">应变和涡量的实验</a>把这一点看得很细。平面上散着一架风车形的点群。几种模型都学着把噪声送到那里。出发的点固定下来，先密密地算出各自的落点，再改用几大步，看各自偏了多远。把速度场限制为势函数的梯度，学到的航迹最直。另一个模型肯让航迹稍弯些，着重压低局部的应变，反倒离自己精算出来的落点近。</p>
-<p>每走一步，有本步新添的误差，也有上一步留下来的。方才偏开一点，眼下就在旁边那股水上问速度了。相邻的水流怎样把这点间隔拉大，一条画得笔直的白线交代不了。把这条线从图上抹去，向旁边挪开半个指甲再画一条。我倒宁愿带着这两条并不很漂亮的线去挑采样器。</p>
-<figure class="plate"><button type="button" title="展开插图" aria-label="展开插图，乌篷船从苇岸划过，身后留下一道弯弯的水纹。" aria-haspopup="dialog"><img src="art/05.webp" width="828" height="462" alt="乌篷船从苇岸划过，身后留下一道弯弯的水纹。" loading="lazy"></button></figure>
-<p>精算一趟，粗算一趟，始终拿同一份噪声，去认同一幅画。若连这头一趟也想省下来，手里这本起点和终点配对的名册，打哪儿来？</p>
-<p><a class="cite" id="paper-2511-23342" href="https://arxiv.org/abs/2511.23342" title="Overcoming the Curvature Bottleneck in MeanFlow" target="_blank" rel="noopener noreferrer">Re-MeanFlow</a> 先请练好的模型慢慢走，把初始噪声同它领到的图一对一记下，再拿这些配对去学整段的平均速度。学完以后，从同一份噪声出发，一回径直报出终点，一回依这张网自己报的瞬时速度，分许多步走。比起把噪声和真图独立抽来训练，那两处落点靠近了。</p>
-<p>我在意的是登记过后又划掉的几笔。作者在平面上把一边的两团点搬到另一边。名单里还有几道长长的斜线，挨得很近的出发点，有的要渡到近处，有的却要到很远的那一团去。照首尾距离把最长的一成划去，重新训练，一步飞落在外头的点便少了。</p>
-<p>这里用来筛选的是弦长。渡口最远的那条船，走得再直也会给划掉。换一条在渡口绕了半天又绕回来的，离岸不过一篙，倒能入选。至于远处那个渡口还分不分得到船，单看留下来的船走得齐整，就没法知道了。</p>
-<p>现在，到了对岸，把两条船的缆绳解开，掉换一下泊位。拿着出发时的名册去找，两条船都靠错了。只管数每处泊着多少船的人，大可照旧收工。</p>
-<p>沿 DMD 这条线做蒸馏，分布匹配那一项就照后一本账查。教师认得目标分布，旁边跟着个去噪器，随时学学生画出来的一批。把同一张加过噪的图交给它们，预报的差别给学生一个改动的方向。</p>
-<p><a class="cite" id="paper-2512-05150" href="https://arxiv.org/abs/2512.05150" title="TwinFlow: Realizing One-step Generation on Large Models with Self-adversarial Flows" target="_blank" rel="noopener noreferrer">TwinFlow</a> 把两份差事交给同一张网。画一张图，重新给它加噪，连出发时那份噪声也不必找回来。按住此刻的地点不动，把纸上的时间轴沿零点对折。报正的时刻，问到真图那边的速度。翻过去，报负的时刻，问到自己那批画的速度。两根箭头相差的这一截，拿来修正生成器。</p>
-<p>可一说「自己那批画」，事情便不大清楚了。学生每走一步，都能预报一张成片。到了 DMD2，训练辅助去噪器，可以从各步的预报里随机抽一张给它。设想仍在渡口拍照，船头向左和向右的照片各半。若起稿全向左，定稿全向右，早晚两摞恰好一般厚。混着收倒分毫不差。拿去发表的那一摞，却没有一条船头向左。</p>
-<p><a class="cite" id="paper-2611-17194" href="https://arxiv.org/abs/2611.17194" title="eDMD: Endpoint Distribution Matching for Few-Step Diffusion Distillation" target="_blank" rel="noopener noreferrer">eDMD</a> 把相反的一桩错事也做给人看。平面上有一棵枝枝杈杈的树，学生送到树上的点，分布已经对了，只是沿途比教师去噪快些。让辅助网络接着学混在一起的预报，练下去，原先送对的点也散离了该在的地方。只拿最后交出的那批来学，树还好端端在那里。</p>
-<p>作者另把同一批终点借给两个学生。中途猜的画，一个偏在树杈内侧，一个偏在外头的细梢上。照混合的办法，两人在许多相同的终点上收到了几乎相反的改动意见。若把中途的画抽走，两边都可以停笔了。</p>
-<p>真拿少步模型做图，辅助网络只学成片，学生仍在途中各步受教。倘若一并图个干净，连学生也只许在最后一步挨改，画便差远了。</p>
-<p>这倒是我最舍不得从采样轨迹上擦掉的几张草稿。每一张都值得改。待到有人过来数船，还是请他到码头上去。</p></div>
- <details id="sources"><summary>延伸阅读　<small>5 篇论文</small></summary><ol><li><small class="hint">固定同一速度场，单改询问时间，隔开走得直与走得匀。</small><a href="https://arxiv.org/abs/2607.11442" target="_blank" rel="noopener noreferrer" lang="en">Velocity Scheduled Flow Matching <span>↗</span></a></li><li><small class="hint">隔开航线自身弯曲和邻近误差的放大。</small><a href="https://arxiv.org/abs/2605.06680" target="_blank" rel="noopener noreferrer" lang="en">On the Role of Strain and Vorticity in Numerical Integration Error for Flow Matching <span>↗</span></a></li><li><small class="hint">追问拉直训练里保留了哪组起点终点配对。</small><a href="https://arxiv.org/abs/2511.23342" target="_blank" rel="noopener noreferrer" lang="en">Overcoming the Curvature Bottleneck in MeanFlow <span>↗</span></a></li><li><small class="hint">给出相同位置、两种分布的另一种对照，落实对折的含义。</small><a href="https://arxiv.org/abs/2512.05150" target="_blank" rel="noopener noreferrer" lang="en">TwinFlow: Realizing One-step Generation on Large Models with Self-adversarial Flows <span>↗</span></a></li><li><small class="hint">用今年对 DMD2 的实验说明该拿哪批画代表学生。</small><a href="https://arxiv.org/abs/2611.17194" target="_blank" rel="noopener noreferrer" lang="en">eDMD: Endpoint Distribution Matching for Few-Step Diffusion Distillation <span>↗</span></a></li></ol></details>
- </article><div class="turn"><a href="04.html"><small>上一讲</small>猫还没落地</a><a href="index.html#c05" title="八讲目录" aria-label="八讲目录">目录</a><a href="06.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>一碗苹果要抛几回硬币？</a></div>
- <dialog aria-label="插图"><button type="button" class="close" aria-label="合上画页" autofocus>×</button><img src="art/05.webp" width="828" height="462" alt="乌篷船从苇岸划过，身后留下一道弯弯的水纹。" loading="lazy"><p>乌篷船从苇岸划过，身后留下一道弯弯的水纹。</p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 ↑</a></footer></body></html>
+ <article><div class="front"><a href="index.html#c05">图像生成这一年</a><small>第五讲 <i></i> 什么是轨迹</small><h1>笔直的轨迹也会有一步采样误差</h1></div>
+ <div class="sections"><a href="#s1"><b>01</b>沿直线运动，也有积分误差</a><a href="#s2"><b>02</b>直接学平均速度，为什么还要拉直？</a><a href="#s3"><b>03</b>终点都对了，训练为什么还会把它改错？</a></div>
+ <div class="prose"><p>一条采样轨迹超过 99% 的方差都能用第一主成分解释，和只走一步就能抵达同一个终点，这两个判断相差多远？最极端的情形是，轨迹完全笔直，起点做一步欧拉更新却连初始噪声都没改变。</p>
+<p>这个数字来自<a class="cite" id="paper-2611-10338" href="https://arxiv.org/abs/2611.10338" title="On the universal structure in deterministic generative diffusion" target="_blank" rel="noopener noreferrer">一项跨模态的轨迹研究</a>。作者用各个模型默认的噪声调度采样，将保存的状态统一换算到 VE 坐标，对每条轨迹单独做主成分分析，再作正交对齐。不同初始噪声对应的曲线，形状竟然很接近。图中各坐标轴分别缩放过，否则连偏离直线的那部分也很难看清。</p>
+<p>这给了我一个复查轨迹图的理由。若在低噪声段多存一些点，算协方差时又让每个点等权，哪怕连续曲线原封不动，解释方差的比例也可能变。把一条轨迹上的点打乱顺序，第一主成分解释的方差完全不变。单凭这个读数，连采样方向都恢复不了。</p>
+<h2 id="s1">沿直线运动，也有积分误差</h2>
+<p>设一条轨迹满足 x(t) = a + t²b，时间从零到一。取非零的 b，轨迹严格共线，终点在 a+b。若只在起点求一次速度，得到零。一步欧拉更新会把样本留在原地。</p>
+<p>这个例子区分了两件常被混写成「拉直」的事。减小轨迹偏离首尾连线的距离，解决不了沿线的变速。若要求沿途速度始终等于首尾的平均速度，条件就强得多。上面的例子只满足前者。</p>
+<p>实际采样还有一项额外的误差。从第二步起，求解器通常已经偏离精确轨迹，下一次查询的位置也变了。哪怕两条轨迹各自都很直，相邻位置的速度仍可能相差很大。</p>
+<p><a class="cite" id="paper-2605-06680" href="https://arxiv.org/abs/2605.06680" title="On the Role of Strain and Vorticity in Numerical Integration Error for Flow Matching" target="_blank" rel="noopener noreferrer">应变与涡量的实验</a>里，有个用二维分布做的反例。先用很小的步长为每个模型求出各自的参考终点，再算大步长下的偏差。限制速度场必须是某个标量函数的梯度，学到的轨迹最直。允许轨迹稍微弯一些，直接惩罚应变，积分误差反倒更小。</p>
+<p>原因可以从一次线性化看出来。相邻轨迹间的微小位移记作 δ，它的长度平方对时间的导数等于 2δᵀSδ，S 是速度场雅可比的对称部分，也就是应变率。反对称部分在这个二次型里恰好抵消。涡量仍能影响单步截断误差，已有误差会沿哪些方向放大，却要看 S。</p>
+<h2 id="s2">直接学平均速度，为什么还要拉直？</h2>
+<p>倘若模型已经知道整段平均速度，轨迹弯成什么样都能一步到终点。既然如此，为什么 <a class="cite" id="paper-2511-23342" href="https://arxiv.org/abs/2511.23342" title="Overcoming the Curvature Bottleneck in MeanFlow" target="_blank" rel="noopener noreferrer">Re-MeanFlow</a> 还要先重配噪声和图像，让轨迹变直？</p>
+<p>因为「知道平均速度」正是最昂贵的假设。拿同一个训练好的模型和同一份初始噪声，一次直接预测整个区间的位移，一次把区间缩到零，沿模型预测的瞬时速度多步积分。两次结果相差多远，可以直接量。用预训练模型多步采样得到的噪声与图像配对重新训练后，这个差距缩小了。</p>
+<p>就判断有没有学好平均速度而言，我更相信这个量。它量到了一步预测与模型自身动力学之间的不一致。即使两次输出完全相同，也还没有拿任何一张真图做过比较。</p>
+<p>训练本身就允许这两种预测彼此冲突。<a class="cite" id="paper-2510-20771" href="https://arxiv.org/abs/2510.20771" title="AlphaFlow: Understanding and Improving MeanFlow Models" target="_blank" rel="noopener noreferrer">AlphaFlow</a> 把平均速度训练目标拆开，一项回归速度，一项约束沿轨迹的一致性。实际测到两项的参数梯度在绝大多数训练时间里夹角都是钝角。把区间缩到零，一致性项的系数随之消失。抽出相当多的训练样本专门学瞬时速度，反而能减轻联合优化中的冲突。</p>
+<p>我据此理解重配的收益。改变训练时哪些起点对应哪些终点，可以让整段位移更容易估计。至于固定一个模型以后，能否放心把积分步长加大，还得另测。</p>
+<h2 id="s3">终点都对了，训练为什么还会把它改错？</h2>
+<p>前面的比较一直保留种子。现在把同一条件下生成的整批图随机置换，逐个种子核对，几乎张张都变了。只算分布匹配损失，换前换后严格相同。</p>
+<p>DMD 的分布匹配项允许这种自由度。<a class="cite" id="paper-2512-05150" href="https://arxiv.org/abs/2512.05150" title="TwinFlow: Realizing One-step Generation on Large Models with Self-adversarial Flows" target="_blank" rel="noopener noreferrer">TwinFlow</a> 把真实分布和模型分布对应的两条轨迹沿零时刻对折。对生成结果重新加噪，固定这份带噪输入，给同一张网分别输入正、负时标，两次速度预测之差提供分布修正方向。训练所需的比较发生在同一个带噪位置，采样时无须沿负时间再走一遍。</p>
+<p>但少步学生每一步都能预测一张干净图。辅助模型到底该用哪些预测来估计学生分布？</p>
+<p><a class="cite" id="paper-2611-17194" href="https://arxiv.org/abs/2611.17194" title="eDMD: Endpoint Distribution Matching for Few-Step Diffusion Distillation" target="_blank" rel="noopener noreferrer">eDMD</a> 研究了 DMD2 随机抽取某一步干净预测的做法。这样学到的是各步预测分布的混合。作者构造了两个学生，最终输出都精确匹配目标分布，中途预测却分别偏向树状分布的内侧与外端。在同一批已经正确的终点上，混合分布给出的修正方向大多相反。</p>
+<figure class="plate" id="figure"><div class="panels p1"><button type="button" title="放大原图" aria-label="放大原图，eDMD · 图 A.1，相同终点分布下的相反更新" aria-haspopup="dialog"><img src="figures/05.png" width="840" height="615" alt="eDMD · 图 A.1，相同终点分布下的相反更新" loading="lazy"></button></div>
+ <figcaption>看左半边两列。两组学生的最终输出分布都正确，中间预测却分别偏向树状分布的内侧和末端。最后一行的箭头是按混合分布计算的修正方向。<small><a href="https://arxiv.org/html/2611.17194v2#A2.F1">eDMD · 图 A.1 ↗</a>　Tong Zhao, Xianfang Zeng, Yucheng Han, Ruoyu Wang, Mingkun Lei, Gang Yu, Chi Zhang　<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></figcaption></figure>
+<p>只让辅助模型拟合最终输出，两边的额外修正都消失了。反过来，假设各类内部的分布都正确，只有类别比例不对。最后一步多生成了某一类样本，前面几步恰好少生成了同样的份额。只要不同步骤的误差按抽样权重抵消，混合分布就能精确匹配目标，理想的去噪器也将停止修正。用户真正拿到的图里，类别比例仍然错着。</p>
+<p>还有一项对照很容易做反。若把学生本身也改成只在最后一步接收更新，真实图像实验的表现明显下降。中间步骤仍然要学习，只是它们的临时预测不宜混进最终样本里。</p>
+<p>少步采样的论文若只给一张轨迹图，我最想补看的就是同一批种子的两次比较。保留配对算它们与精细积分的终点误差，取消配对看它们与真实数据的分布差异。前者检验加速后保留了多少原模型的行为，后者才涉及生成质量。</p></div>
+ <details id="sources"><summary>论文与选读理由　<small>6 篇论文</small></summary><ol><li><small class="hint">判别单条轨迹的主方向和跨样本对齐后的形状到底说明什么。</small><a href="https://arxiv.org/abs/2611.10338" target="_blank" rel="noopener noreferrer" lang="en">On the universal structure in deterministic generative diffusion <span>↗</span></a></li><li><small class="hint">用反例和误差传播公式说明轨迹直度不足以决定积分精度。</small><a href="https://arxiv.org/abs/2605.06680" target="_blank" rel="noopener noreferrer" lang="en">On the Role of Strain and Vorticity in Numerical Integration Error for Flow Matching <span>↗</span></a></li><li><small class="hint">同一模型的一步平均速度和多步瞬时速度能否到同一终点。</small><a href="https://arxiv.org/abs/2511.23342" target="_blank" rel="noopener noreferrer" lang="en">Overcoming the Curvature Bottleneck in MeanFlow <span>↗</span></a></li><li><small class="hint">为何看似与一步无关的零长度区间能减轻训练冲突。</small><a href="https://arxiv.org/abs/2510.20771" target="_blank" rel="noopener noreferrer" lang="en">AlphaFlow: Understanding and Improving MeanFlow Models <span>↗</span></a></li><li><small class="hint">定位对折时间轴时实际发生比较的点。</small><a href="https://arxiv.org/abs/2512.05150" target="_blank" rel="noopener noreferrer" lang="en">TwinFlow: Realizing One-step Generation on Large Models with Self-adversarial Flows <span>↗</span></a></li><li><small class="hint">借 DMD2 混合预测的反例，区分估计最终分布与给学生各步训练信号。</small><a href="https://arxiv.org/abs/2611.17194" target="_blank" rel="noopener noreferrer" lang="en">eDMD: Endpoint Distribution Matching for Few-Step Diffusion Distillation <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="04.html"><small>上一讲</small>一步生成，网络的每一层都在去噪吗？</a><a href="index.html#c05" title="八讲目录" aria-label="八讲目录">目录</a><a href="06.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>生成模型为什么要和自己的样本比较？</a></div>
+ <dialog aria-label="论文原图"><button type="button" class="close" aria-label="关闭" autofocus>×</button><img alt=""><p></p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 ↑</a></footer></body></html>

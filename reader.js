@@ -36,47 +36,6 @@ if(dialog){
  for(const button of $$('figure button')){
   button.onclick=()=>show(button.querySelector('img'),button)
  }
- if($('.gallery'))$('.gallery').onclick=()=>show($('.scene'),$('.gallery'))
-}
-
-if($('.sound')){
- const sound=$('.sound')
- let ctx
- function water(){
-  const c=new AudioContext()
-  const b=c.createBuffer(2,c.sampleRate*9,c.sampleRate)
-  for(let i=0;i<2;i++){
-   const a=b.getChannelData(i)
-   for(let j=0;j<a.length;j++)a[j]=Math.random()*2-1
-  }
-  const noise=c.createBufferSource()
-  noise.buffer=b
-  noise.loop=true
-  for(const [hz,depth,speed] of [[410,.07,.119],[980,.028,.21],[3200,.007,.38]]){
-   const f=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),d=c.createGain()
-   f.type='bandpass'
-   f.frequency.value=hz
-   f.Q.value=.72
-   g.gain.value=depth*1.6
-   lfo.frequency.value=speed
-   d.gain.value=depth
-   lfo.connect(d).connect(g.gain)
-   lfo.start()
-   noise.connect(f).connect(g).connect(c.destination)
-  }
-  noise.start()
-  return c
- }
- if(!window.AudioContext)sound.hidden=true
- sound.onclick=async()=>{
-  const on=sound.getAttribute('aria-pressed')==='true'
-  if(!ctx)ctx=water()
-  if(on)await ctx.suspend()
-  else await ctx.resume()
-  sound.setAttribute('aria-pressed',String(!on))
-  sound.title=on?'播放水声':'暂停水声'
-  sound.textContent=on?'听水':'静音'
- }
 }
 
 if($('.prose')){
