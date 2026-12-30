@@ -1,44 +1,48 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>笔直的轨迹也会有一步采样误差 · 什么是轨迹｜图像生成这一年</title><meta name="description" content="轨迹几乎共线，粗积分的终点仍可能严重偏移。即使终点分布已经正确，把中间预测也拿来做分布匹配，反而会让模型继续改动它。">
-<meta name="theme-color" content="#fcfcfa"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/05.html">
-<meta property="og:title" content="笔直的轨迹也会有一步采样误差 · 什么是轨迹｜图像生成这一年"><meta property="og:description" content="轨迹几乎共线，粗积分的终点仍可能严重偏移。即使终点分布已经正确，把中间预测也拿来做分布匹配，反而会让模型继续改动它。">
+<title>轨迹完全一致，生成分布仍然可以错 · 什么是轨迹｜图像生成这一年</title><meta name="description" content="轨迹笔直，起点速度却为零。用同一个高斯例子，算清 MeanFlow 的 JVP 补上了什么，以及 TwinFlow 为什么要在同一位置算两次速度。">
+<meta name="theme-color" content="#f0f4f5"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/05.html">
+<meta property="og:title" content="轨迹完全一致，生成分布仍然可以错 · 什么是轨迹｜图像生成这一年"><meta property="og:description" content="轨迹笔直，起点速度却为零。用同一个高斯例子，算清 MeanFlow 的 JVP 补上了什么，以及 TwinFlow 为什么要在同一位置算两次速度。">
 <meta property="og:image" content="https://yetbye.github.io/imagegen-2026/figures/05.png"><meta property="og:image:alt" content="eDMD · 图 A.1，相同终点分布下的相反更新"><meta property="og:image:width" content="840"><meta property="og:image:height" content="615"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/05.html">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="笔直的轨迹也会有一步采样误差 · 什么是轨迹｜图像生成这一年"><meta name="twitter:description" content="轨迹几乎共线，粗积分的终点仍可能严重偏移。即使终点分布已经正确，把中间预测也拿来做分布匹配，反而会让模型继续改动它。"><meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="轨迹完全一致，生成分布仍然可以错 · 什么是轨迹｜图像生成这一年"><meta name="twitter:description" content="轨迹笔直，起点速度却为零。用同一个高斯例子，算清 MeanFlow 的 JVP 补上了什么，以及 TwinFlow 为什么要在同一位置算两次速度。"><meta property="og:type" content="article">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
-<body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top">YETBYE <span>/</span> <b>IMAGEGEN</b></a>
+<body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top"><span>◇</span> YETBYE <b>/　IMAGEGEN</b></a>
  <nav id="nav"><a href="index.html#contents">八讲目录</a><a href="papers.html">论文索引</a><a href="index.html#end">关于选文</a></nav>
  <div class="tools"><button class="size" aria-label="放大正文" aria-pressed="false">文<span>大</span></button>
  <button class="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">菜单</button></div></header>
 <main id="main">
- <article><div class="front"><a href="index.html#c05">图像生成这一年</a><small>第五讲 <i></i> 什么是轨迹</small><h1>笔直的轨迹也会有一步采样误差</h1></div>
- <div class="sections"><a href="#s1"><b>01</b>沿直线运动，也有积分误差</a><a href="#s2"><b>02</b>直接学平均速度，为什么还要拉直？</a><a href="#s3"><b>03</b>终点都对了，训练为什么还会把它改错？</a></div>
- <div class="prose"><p>一条采样轨迹超过 99% 的方差都能用第一主成分解释，和只走一步就能抵达同一个终点，这两个判断相差多远？最极端的情形是，轨迹完全笔直，起点做一步欧拉更新却连初始噪声都没改变。</p>
-<p>这个数字来自<a class="cite" id="paper-2611-10338" href="https://arxiv.org/abs/2611.10338" title="On the universal structure in deterministic generative diffusion" target="_blank" rel="noopener noreferrer">一项跨模态的轨迹研究</a>。作者用各个模型默认的噪声调度采样，将保存的状态统一换算到 VE 坐标，对每条轨迹单独做主成分分析，再作正交对齐。不同初始噪声对应的曲线，形状竟然很接近。图中各坐标轴分别缩放过，否则连偏离直线的那部分也很难看清。</p>
-<p>这给了我一个复查轨迹图的理由。若在低噪声段多存一些点，算协方差时又让每个点等权，哪怕连续曲线原封不动，解释方差的比例也可能变。把一条轨迹上的点打乱顺序，第一主成分解释的方差完全不变。单凭这个读数，连采样方向都恢复不了。</p>
-<h2 id="s1">沿直线运动，也有积分误差</h2>
-<p>设一条轨迹满足 x(t) = a + t²b，时间从零到一。取非零的 b，轨迹严格共线，终点在 a+b。若只在起点求一次速度，得到零。一步欧拉更新会把样本留在原地。</p>
-<p>这个例子区分了两件常被混写成「拉直」的事。减小轨迹偏离首尾连线的距离，解决不了沿线的变速。若要求沿途速度始终等于首尾的平均速度，条件就强得多。上面的例子只满足前者。</p>
-<p>实际采样还有一项额外的误差。从第二步起，求解器通常已经偏离精确轨迹，下一次查询的位置也变了。哪怕两条轨迹各自都很直，相邻位置的速度仍可能相差很大。</p>
-<p><a class="cite" id="paper-2605-06680" href="https://arxiv.org/abs/2605.06680" title="On the Role of Strain and Vorticity in Numerical Integration Error for Flow Matching" target="_blank" rel="noopener noreferrer">应变与涡量的实验</a>里，有个用二维分布做的反例。先用很小的步长为每个模型求出各自的参考终点，再算大步长下的偏差。限制速度场必须是某个标量函数的梯度，学到的轨迹最直。允许轨迹稍微弯一些，直接惩罚应变，积分误差反倒更小。</p>
-<p>原因可以从一次线性化看出来。相邻轨迹间的微小位移记作 δ，它的长度平方对时间的导数等于 2δᵀSδ，S 是速度场雅可比的对称部分，也就是应变率。反对称部分在这个二次型里恰好抵消。涡量仍能影响单步截断误差，已有误差会沿哪些方向放大，却要看 S。</p>
-<h2 id="s2">直接学平均速度，为什么还要拉直？</h2>
-<p>倘若模型已经知道整段平均速度，轨迹弯成什么样都能一步到终点。既然如此，为什么 <a class="cite" id="paper-2511-23342" href="https://arxiv.org/abs/2511.23342" title="Overcoming the Curvature Bottleneck in MeanFlow" target="_blank" rel="noopener noreferrer">Re-MeanFlow</a> 还要先重配噪声和图像，让轨迹变直？</p>
-<p>因为「知道平均速度」正是最昂贵的假设。拿同一个训练好的模型和同一份初始噪声，一次直接预测整个区间的位移，一次把区间缩到零，沿模型预测的瞬时速度多步积分。两次结果相差多远，可以直接量。用预训练模型多步采样得到的噪声与图像配对重新训练后，这个差距缩小了。</p>
-<p>就判断有没有学好平均速度而言，我更相信这个量。它量到了一步预测与模型自身动力学之间的不一致。即使两次输出完全相同，也还没有拿任何一张真图做过比较。</p>
-<p>训练本身就允许这两种预测彼此冲突。<a class="cite" id="paper-2510-20771" href="https://arxiv.org/abs/2510.20771" title="AlphaFlow: Understanding and Improving MeanFlow Models" target="_blank" rel="noopener noreferrer">AlphaFlow</a> 把平均速度训练目标拆开，一项回归速度，一项约束沿轨迹的一致性。实际测到两项的参数梯度在绝大多数训练时间里夹角都是钝角。把区间缩到零，一致性项的系数随之消失。抽出相当多的训练样本专门学瞬时速度，反而能减轻联合优化中的冲突。</p>
-<p>我据此理解重配的收益。改变训练时哪些起点对应哪些终点，可以让整段位移更容易估计。至于固定一个模型以后，能否放心把积分步长加大，还得另测。</p>
-<h2 id="s3">终点都对了，训练为什么还会把它改错？</h2>
-<p>前面的比较一直保留种子。现在把同一条件下生成的整批图随机置换，逐个种子核对，几乎张张都变了。只算分布匹配损失，换前换后严格相同。</p>
-<p>DMD 的分布匹配项允许这种自由度。<a class="cite" id="paper-2512-05150" href="https://arxiv.org/abs/2512.05150" title="TwinFlow: Realizing One-step Generation on Large Models with Self-adversarial Flows" target="_blank" rel="noopener noreferrer">TwinFlow</a> 把真实分布和模型分布对应的两条轨迹沿零时刻对折。对生成结果重新加噪，固定这份带噪输入，给同一张网分别输入正、负时标，两次速度预测之差提供分布修正方向。训练所需的比较发生在同一个带噪位置，采样时无须沿负时间再走一遍。</p>
-<p>但少步学生每一步都能预测一张干净图。辅助模型到底该用哪些预测来估计学生分布？</p>
-<p><a class="cite" id="paper-2611-17194" href="https://arxiv.org/abs/2611.17194" title="eDMD: Endpoint Distribution Matching for Few-Step Diffusion Distillation" target="_blank" rel="noopener noreferrer">eDMD</a> 研究了 DMD2 随机抽取某一步干净预测的做法。这样学到的是各步预测分布的混合。作者构造了两个学生，最终输出都精确匹配目标分布，中途预测却分别偏向树状分布的内侧与外端。在同一批已经正确的终点上，混合分布给出的修正方向大多相反。</p>
+ <article><div class="front"><a href="index.html#c05">图像生成这一年</a><small>第五讲 <i></i> 什么是轨迹</small><h1>轨迹完全一致，生成分布仍然可以错</h1></div>
+ <div class="sections"><a href="#s1"><b>01</b>一条笔直的轨迹，起点的速度是零</a><a href="#s2"><b>02</b>同一条轨迹，换个起点再预测一次</a><a href="#s3"><b>03</b>换一个分布，再问同一个位置</a></div>
+ <div class="prose"><p>把一个去噪器用 MSE 训练到理论最优，拿它的输出直接当生成样本，方差照样可以少一半。可要判断两个分布是否相同，理论上甚至只需比较它们在一个中间噪声水平上的去噪函数。区别就出在拿什么跟什么比。</p>
+<h2 id="s1">一条笔直的轨迹，起点的速度是零</h2>
+<p>数据 x 和噪声 ε 独立，都取标准高斯。按 z = (1−t)x + tε 做线性插值。取正中间的 y = (x+ε)/2。当速度场和积分都准确时，从噪声端采样到中点，得到的也是这个分布。</p>
+<p>给定 y，把 x 和 ε 对调，联合分布丝毫不变。于是两者的条件均值相等，加起来又是 2y，便各自等于 y。让网络预测干净数据，MSE 意义下最好的答案是原样返回 y。让它预测 ε−x，最好的答案是零。两种预测都算对了。从这里做一步欧拉采样，结果也就原地没动。</p>
+<p>可 y 每一维的方差只有原数据的一半。</p>
+<p>顺着学准的速度场往数据端积分，结果就不同了。高斯条件回归给出的速度是当前位置乘一个只随时间变化的系数，样本只沿径向缩放。每一维的方差是 (1−t)² + t²，从中点往数据端走，方差一路增大，最后回到一。于是这半段轨迹笔直，从 y 到 √2y，起点速度恰好为零。</p>
+<p><a class="cite" id="paper-2611-10338" href="https://arxiv.org/abs/2611.10338" title="On the universal structure in deterministic generative diffusion" target="_blank" rel="noopener noreferrer">一项跨模态的轨迹研究</a>里，各个模型按默认调度采样，换算到 VE 坐标，第一主成分就能解释单条轨迹超过 99% 的方差。读到这种结果，我倒想把存下来的点打乱顺序再算一遍。方差占比一丝不变。这项统计量连先走哪一段都分不清，自然也没告诉我们该拿起点的速度走多远。</p>
+<h2 id="s2">同一条轨迹，换个起点再预测一次</h2>
+<p>上面说的「干净数据」其实有歧义。训练时配给 y 的那张图是 x。采样时沿概率流从 y 回去，得到的是 √2y。哪怕速度场毫无误差，它也没有义务把当初加噪的那张图还给你。</p>
+<p>我喜欢 Consistency Model 里配训练样本的办法。拿最初的一致性蒸馏来说，从 y 预测一次终点，再用教师沿概率流走一小步，换到相邻的时刻再预测一次。两次该得到同一张图。光靠这条要求，模型永远输出同一张图也对。好在还有边界条件，到了去噪的终点，输入什么就得返回什么。</p>
+<p>现在允许模型预测任意较早时刻 r 的位置。记当前状态为 z，时间为 t，区间平均速度为 u，预测的落点就写成 z−(t−r)u。沿同一条轨迹移动，固定 r，这个落点该保持不变。对它求一次全导数，直接得到 MeanFlow 的恒等式。</p>
+<p class="math">u + (t−r) du/dt = v</p>
+<p>右边是瞬时速度。对 u 的输入 (z, r, t)，沿 (v, 0, 1) 求方向导数，就是左边要算的 JVP。时间变一点，位置也跟着走。从刚才的中点出发，取 r=0。只要 y 非零，等式右边是零，左边两项却都不为零，恰好抵消。拿掉全导数，直接用瞬时速度监督平均速度，在这里就会教错。</p>
+<p><a class="cite" id="paper-2510-20771" href="https://arxiv.org/abs/2510.20771" title="AlphaFlow: Understanding and Improving MeanFlow Models" target="_blank" rel="noopener noreferrer">AlphaFlow</a> 把 MeanFlow 的平方损失展开，保留停止梯度的约定，把速度回归和轨迹一致性两项对参数的梯度分开量。在他们的 ImageNet 实验里，两者大部分时候夹角是钝角。把区间缩到零，一致性项也随之消失，专门训练这些样本反而减轻了冲突。</p>
+<p>训练时两项梯度方向相冲，采样时这两种预测还能走到同一个终点吗？<a class="cite" id="paper-2511-23342" href="https://arxiv.org/abs/2511.23342" title="Overcoming the Curvature Bottleneck in MeanFlow" target="_blank" rel="noopener noreferrer">Re-MeanFlow</a> 里有个很直接的检查。同一份噪声交给同一个网络，一次直接算完整位移，一次让区间长度始终为零，取瞬时速度做多步积分。用预训练模型重新配对噪声和图像再训练，两次结果的距离缩短了。</p>
+<p>这个距离也有盲点。还是开头的例子，假如中点以后的速度全都学成零，直接预测也给出 y，两次结果丝毫不差，方差仍少了一半。</p>
+<h2 id="s3">换一个分布，再问同一个位置</h2>
+<p>把刚才错误生成的那批 y 当成学生的输出。现在给真样本和学生样本分别加一份独立的新噪声，仍然各取一半。在同一个带噪位置 w 上，比较两边各自最优的去噪预测。</p>
+<p>真样本那边，答案还是 w。学生这边，w 是 y 和新噪声的平均，已知它们的和是 2w。两个独立的零均值高斯变量，给定总和，条件均值按各自的方差分。y 的方差只有噪声的一半，分到的是 2w/3。</p>
+<p>两边相减，剩下 w/3，方向朝外。这个例子里两边用的都是 MSE，预测之差却能指出分布该往哪儿改。</p>
+<p><a class="cite" id="paper-2512-05150" href="https://arxiv.org/abs/2512.05150" title="TwinFlow: Realizing One-step Generation on Large Models with Self-adversarial Flows" target="_blank" rel="noopener noreferrer">TwinFlow</a> 把两次回归放进同一个网络，时间轴沿着零点对折。正半轴学真数据，负半轴学模型自己生成的样本。拿生成结果重新加噪，同一个位置、同一个噪声强度，只把输入的时间换个符号。网络给出两套速度，线性加噪下可以换算成刚才那样的去噪预测差。DMD 单独训练一个辅助模型来估计学生这一侧。</p>
+<p><a class="cite" id="paper-2611-17194" href="https://arxiv.org/abs/2611.17194" title="eDMD: Endpoint Distribution Matching for Few-Step Diffusion Distillation" target="_blank" rel="noopener noreferrer">eDMD</a> 证明，固定在任意一个介于两端之间的噪声水平，只要两套精确去噪器在所有位置都给出一样的预测，原分布就相同。去噪函数确定了带噪密度的对数梯度，归一化确定密度，高斯卷积又是单射。</p>
+<p>两端恰好都不行。没有噪声，最优预测原样返回输入。全是噪声，最优预测只剩均值。中间任取一个时刻却够了，前提是知道这一刻的整套函数。只查有限个位置，预测值又有误差，就不能照搬这个结论。</p>
+<p>有了这么强的判别力，分布还会比错。少步学生每走一步都能预测一张干净图。DMD2 随机抽一步的预测给辅助模型训练，它学到的便是各步预测的混合分布。</p>
 <figure class="plate" id="figure"><div class="panels p1"><button type="button" title="放大原图" aria-label="放大原图，eDMD · 图 A.1，相同终点分布下的相反更新" aria-haspopup="dialog"><img src="figures/05.png" width="840" height="615" alt="eDMD · 图 A.1，相同终点分布下的相反更新" loading="lazy"></button></div>
  <figcaption>看左半边两列。两组学生的最终输出分布都正确，中间预测却分别偏向树状分布的内侧和末端。最后一行的箭头是按混合分布计算的修正方向。<small><a href="https://arxiv.org/html/2611.17194v2#A2.F1">eDMD · 图 A.1 ↗</a>　Tong Zhao, Xianfang Zeng, Yucheng Han, Ruoyu Wang, Mingkun Lei, Gang Yu, Chi Zhang　<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></figcaption></figure>
-<p>只让辅助模型拟合最终输出，两边的额外修正都消失了。反过来，假设各类内部的分布都正确，只有类别比例不对。最后一步多生成了某一类样本，前面几步恰好少生成了同样的份额。只要不同步骤的误差按抽样权重抵消，混合分布就能精确匹配目标，理想的去噪器也将停止修正。用户真正拿到的图里，类别比例仍然错着。</p>
-<p>还有一项对照很容易做反。若把学生本身也改成只在最后一步接收更新，真实图像实验的表现明显下降。中间步骤仍然要学习，只是它们的临时预测不宜混进最终样本里。</p>
-<p>少步采样的论文若只给一张轨迹图，我最想补看的就是同一批种子的两次比较。保留配对算它们与精细积分的终点误差，取消配对看它们与真实数据的分布差异。前者检验加速后保留了多少原模型的行为，后者才涉及生成质量。</p></div>
- <details id="sources"><summary>论文与选读理由　<small>6 篇论文</small></summary><ol><li><small class="hint">判别单条轨迹的主方向和跨样本对齐后的形状到底说明什么。</small><a href="https://arxiv.org/abs/2611.10338" target="_blank" rel="noopener noreferrer" lang="en">On the universal structure in deterministic generative diffusion <span>↗</span></a></li><li><small class="hint">用反例和误差传播公式说明轨迹直度不足以决定积分精度。</small><a href="https://arxiv.org/abs/2605.06680" target="_blank" rel="noopener noreferrer" lang="en">On the Role of Strain and Vorticity in Numerical Integration Error for Flow Matching <span>↗</span></a></li><li><small class="hint">同一模型的一步平均速度和多步瞬时速度能否到同一终点。</small><a href="https://arxiv.org/abs/2511.23342" target="_blank" rel="noopener noreferrer" lang="en">Overcoming the Curvature Bottleneck in MeanFlow <span>↗</span></a></li><li><small class="hint">为何看似与一步无关的零长度区间能减轻训练冲突。</small><a href="https://arxiv.org/abs/2510.20771" target="_blank" rel="noopener noreferrer" lang="en">AlphaFlow: Understanding and Improving MeanFlow Models <span>↗</span></a></li><li><small class="hint">定位对折时间轴时实际发生比较的点。</small><a href="https://arxiv.org/abs/2512.05150" target="_blank" rel="noopener noreferrer" lang="en">TwinFlow: Realizing One-step Generation on Large Models with Self-adversarial Flows <span>↗</span></a></li><li><small class="hint">借 DMD2 混合预测的反例，区分估计最终分布与给学生各步训练信号。</small><a href="https://arxiv.org/abs/2611.17194" target="_blank" rel="noopener noreferrer" lang="en">eDMD: Endpoint Distribution Matching for Few-Step Diffusion Distillation <span>↗</span></a></li></ol></details>
- </article><div class="turn"><a href="04.html"><small>上一讲</small>一步生成，网络的每一层都在去噪吗？</a><a href="index.html#c05" title="八讲目录" aria-label="八讲目录">目录</a><a href="06.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>生成模型为什么要和自己的样本比较？</a></div>
+<p>看左边两列。两组学生最后生成的样本完全一样，分布也已经正确，只有中间预测分别偏向树的内侧和外端。混进去以后，同一批正确的样本居然收到了大致相反的更新。只让辅助模型学习最终输出，这项额外的更新才消失。学生的中间步骤照样可以训练。</p>
+<p>我读少步生成的论文，最先找的是两次预测各自固定了什么。沿同一条轨迹换个时刻，查的是终点预测能不能对上。固定时刻和位置，换一批样本来训练去噪器，查的是分布差在哪儿。</p>
+<p>既然手里已经有一批生成样本，能不能连学生这边的去噪器也省掉，直接从样本间的相对位置算出修正方向？</p></div>
+ <details id="sources"><summary>论文与选读理由　<small>5 篇论文</small></summary><ol><li><small class="hint">区分轨迹点接近共线与一步欧拉更新准确。</small><a href="https://arxiv.org/abs/2611.10338" target="_blank" rel="noopener noreferrer" lang="en">On the universal structure in deterministic generative diffusion <span>↗</span></a></li><li><small class="hint">从一致性蒸馏的相邻预测，推出 MeanFlow 的全导数约束，再看回归与一致性两项怎样相互影响。</small><a href="https://arxiv.org/abs/2510.20771" target="_blank" rel="noopener noreferrer" lang="en">AlphaFlow: Understanding and Improving MeanFlow Models <span>↗</span></a></li><li><small class="hint">保留同一份初始噪声，量出模型一步位移与自身多步积分的不一致。</small><a href="https://arxiv.org/abs/2511.23342" target="_blank" rel="noopener noreferrer" lang="en">Overcoming the Curvature Bottleneck in MeanFlow <span>↗</span></a></li><li><small class="hint">固定带噪状态，只改变有符号时标，让同一网络估计两个分布之间的速度差。</small><a href="https://arxiv.org/abs/2512.05150" target="_blank" rel="noopener noreferrer" lang="en">TwinFlow: Realizing One-step Generation on Large Models with Self-adversarial Flows <span>↗</span></a></li><li><small class="hint">用 DMD2 的反例检验辅助模型用错样本的后果，区分单点预测和完整去噪函数。</small><a href="https://arxiv.org/abs/2611.17194" target="_blank" rel="noopener noreferrer" lang="en">eDMD: Endpoint Distribution Matching for Few-Step Diffusion Distillation <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="04.html"><small>上一讲</small>一步生成，我们是不是想复杂了？</a><a href="index.html#c05" title="八讲目录" aria-label="八讲目录">目录</a><a href="06.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>学会重建以后，还差哪一步才能生成？</a></div>
  <dialog aria-label="论文原图"><button type="button" class="close" aria-label="关闭" autofocus>×</button><img alt=""><p></p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 ↑</a></footer></body></html>

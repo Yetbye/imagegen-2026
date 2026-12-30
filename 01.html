@@ -1,43 +1,42 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>类别已知，DINO 还帮扩散模型学到了什么？ · 表征的作用｜图像生成这一年</title><meta name="description" content="只用类均值，训练收益只剩一成多。减掉类均值，反而还剩八成。哪部分表征让高噪声下的预测开始依赖具体样本？">
-<meta name="theme-color" content="#fcfcfa"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/01.html">
-<meta property="og:title" content="类别已知，DINO 还帮扩散模型学到了什么？ · 表征的作用｜图像生成这一年"><meta property="og:description" content="只用类均值，训练收益只剩一成多。减掉类均值，反而还剩八成。哪部分表征让高噪声下的预测开始依赖具体样本？">
+<title>生成一张图，能不能先把结构画对？ · 表征的作用｜图像生成这一年</title><meta name="description" content="给每张图换一张同类照片做监督，类别一个都没错，表征对齐的收益却丢了大半。扩散模型究竟在借 DINO 学什么？">
+<meta name="theme-color" content="#f0f4f5"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/01.html">
+<meta property="og:title" content="生成一张图，能不能先把结构画对？ · 表征的作用｜图像生成这一年"><meta property="og:description" content="给每张图换一张同类照片做监督，类别一个都没错，表征对齐的收益却丢了大半。扩散模型究竟在借 DINO 学什么？">
 <meta property="og:image" content="https://yetbye.github.io/imagegen-2026/figures/01.png"><meta property="og:image:alt" content="Semantic Detour Flow · 图 8，真实图像与首步预测的类均值"><meta property="og:image:width" content="793"><meta property="og:image:height" content="233"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/01.html">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="类别已知，DINO 还帮扩散模型学到了什么？ · 表征的作用｜图像生成这一年"><meta name="twitter:description" content="只用类均值，训练收益只剩一成多。减掉类均值，反而还剩八成。哪部分表征让高噪声下的预测开始依赖具体样本？"><meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="生成一张图，能不能先把结构画对？ · 表征的作用｜图像生成这一年"><meta name="twitter:description" content="给每张图换一张同类照片做监督，类别一个都没错，表征对齐的收益却丢了大半。扩散模型究竟在借 DINO 学什么？"><meta property="og:type" content="article">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
-<body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top">YETBYE <span>/</span> <b>IMAGEGEN</b></a>
+<body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top"><span>◇</span> YETBYE <b>/　IMAGEGEN</b></a>
  <nav id="nav"><a href="index.html#contents">八讲目录</a><a href="papers.html">论文索引</a><a href="index.html#end">关于选文</a></nav>
  <div class="tools"><button class="size" aria-label="放大正文" aria-pressed="false">文<span>大</span></button>
  <button class="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">菜单</button></div></header>
 <main id="main">
- <article><div class="front"><a href="index.html#c01">图像生成这一年</a><small>第一讲 <i></i> 表征的作用</small><h1>类别已知，DINO 还帮扩散模型学到了什么？</h1></div>
- <div class="sections"><a href="#s1"><b>01</b>类别特别好认时，预测可能完全不依赖种子</a><a href="#s2"><b>02</b>离开纯噪声以后，什么最先变了？</a><a href="#s3"><b>03</b>需要领先多久，需要单独采样吗？</a></div>
- <div class="prose"><p>在 ImageNet 类条件生成里，类别从一开始就给了。扩散模型去学 DINO 特征，究竟多学到了什么？<a class="cite" id="paper-2611-38522" href="https://arxiv.org/abs/2611.38522" title="Semantic Detour Flow: Pixel Diffusion that Decides Semantics First" target="_blank" rel="noopener noreferrer">Semantic Detour Flow</a> 的作者把每张图的特征减去所属类别的均值，再补回全局均值。以同等训练预算下完整方法相对像素基线的 FID 降幅为准，去掉类均值仍能保留 81.6% 的收益。反过来，每类只用一份平均特征，收益只剩 13.5%。</p>
-<p>我对「先确定语义，再生成细节」最大的疑问在这里。类别已经确定，物体的位置、朝向和形状还可以各不相同。把同类样本压成一个原型，收益就损失了大半。哪些类内差异起作用，单看类别准确率还分不清。</p>
-<h2 id="s1">类别特别好认时，预测可能完全不依赖种子</h2>
-<p><a class="cite" id="paper-2510-11690" href="https://arxiv.org/abs/2510.11690" title="Diffusion Transformers with Representation Autoencoders" target="_blank" rel="noopener noreferrer">RAE</a> 直接在冻结的视觉编码器输出上训练扩散模型，采样结束才解码成图。考虑这种潜空间里的理想去噪器。输入纯噪声，要求它预测干净特征。此时它能依赖的只有类别，平方误差下最优的预测恰好就是类均值。换个随机种子，最优答案也一样。分类正确率接近满分，预测对种子的依赖可以恰好为零。这两个结果并不冲突。</p>
-<p>同样做一次平均，像素空间的结果很模糊。位置、姿态有差别，平均以后边界消失。换到 DINO 空间，特征均值比单张真图还容易分类。Detour 据此设计了一条直接生成像素的路径。高噪声时，训练信号主要来自特征，随后像素的权重逐渐增加。</p>
+ <article><div class="front"><a href="index.html#c01">图像生成这一年</a><small>第一讲 <i></i> 表征的作用</small><h1>生成一张图，能不能先把结构画对？</h1></div>
+ <div class="sections"><a href="#s1"><b>01</b>同一类，差得有多远</a><a href="#s2"><b>02</b>结构要领先多少</a></div>
+ <div class="prose"><p>我看这一年的图像生成，一直有个很朴素的想法。既然一开始连物体在哪儿都没定，何必花那么大力气去预测每一个像素？先把大致结构重建出来，剩下的细节交给后面的网络。训练能快一点，推理说不定也能少走几步。</p>
+<p>这里面我最拿不准的是「大致」两个字。把图缩小几倍，当然粗糙。只留一张前景掩码，连颜色都没了，可是物体往左挪一点，掩码得跟着挪。再粗一点，只告诉模型这是一只什么狗。做 ImageNet 类条件生成，最后这份信息从一开始就免费给了。</p>
+<p>从 REPA 到 <a class="cite" id="paper-2510-11690" href="https://arxiv.org/abs/2510.11690" title="Diffusion Transformers with Representation Autoencoders" target="_blank" rel="noopener noreferrer">RAE</a>，DINO 在生成模型里的位置变了。原先让中间层对齐干净图像的表征，测试时可以把对齐用的投影头丢掉。到了 RAE，扩散模型直接在这些特征上生成，最后由解码器还原像素。两种做法相差这么大，有个实验倒是都值得做。保留 DINO 认出类别的本事，把它区分同一类里不同图片的本事拿掉，训练还能快多少？</p>
+<h2 id="s1">同一类，差得有多远</h2>
+<p><a class="cite" id="paper-2611-38522" href="https://arxiv.org/abs/2611.38522" title="Semantic Detour Flow: Pixel Diffusion that Decides Semantics First" target="_blank" rel="noopener noreferrer">Semantic Detour Flow</a> 在高噪声端让 DINO 特征先参与生成，随后逐渐增加像素的比重。它允许我们直接替换训练路径里的特征。把每一类的特征平均，以后这一类的每张照片都用这一份。对照组做得更有意思，给每张照片减去类均值，再补回全局均值。前者保留原型，后者保留类内差异。</p>
+<p>在同样的训练预算下，以完整方法相对像素基线的 FID 降幅为准，只留原型，收益剩 13.5%。去掉原型，还剩 81.6%。</p>
+<p>有件事特别容易混淆。把同一类的照片按像素平均，轮廓糊了，很容易叫人觉得像素空间里没有多少语义。换个办法，专门拿模型第一步的像素预测训练分类器，换一批随机种子来考，一半以上的样本又能判对类别。光说「糊」，其实连能不能分类都说不准。</p>
 <figure class="plate" id="figure"><div class="panels p1"><button type="button" title="放大原图" aria-label="放大原图，Semantic Detour Flow · 图 8，真实图像与首步预测的类均值" aria-haspopup="dialog"><img src="figures/01.png" width="793" height="233" alt="Semantic Detour Flow · 图 8，真实图像与首步预测的类均值" loading="lazy"></button></div>
  <figcaption>上排是同类真实照片的像素均值，下排是 JiT 从纯噪声出发的首步预测在多个种子上的均值。两排都保留了类别间的差别。这里平均的是图像，开头的消融平均的是特征。<small><a href="https://arxiv.org/html/2611.38522v2#A3.F8">Semantic Detour Flow · 图 8 ↗</a>　Quan Dao, Tuan Pham, Anh Nguyen, Duc Vu, Quyen Tran, Stephan Mandt, Dimitris Metaxas　<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></figcaption></figure>
-<p>这里有个影响判断的细节。给像素模型第一步的预测做分类，拿真图训练的线性探针几乎只能随机猜。仍用同样的探针，改在第一步的预测上训练，用没见过的随机种子测试，它能认对一半以上。像素预测含有多少类别信息，和真图上训出的分类器能读出多少，相差很远。</p>
-<p>开头的消融更彻底，直接替换训练路径及其速度目标里的特征，连总体方差也配平。给同一类的图减去同一个向量，图和图之间的特征差异按比例保留。用通道间的二阶统计量做分类，类别依然很好认。「类原型就足以解释加速」这条假设，很难再成立。至于类内差异里哪些成分有用，还得继续分。</p>
-<h2 id="s2">离开纯噪声以后，什么最先变了？</h2>
-<p>考虑一个简化的去噪问题。固定类别，把原图记为 x，特征记为 c。给定带噪特征 z = ε + s c，噪声 ε 是独立标准高斯，s 从零开始增大。我想知道最优的像素预测多快会偏离类均值。</p>
-<p>只看一阶项，条件期望满足</p>
-<p>E[x | z] = E[x] + s Cov(x, c) z + O(s²)。</p>
-<p>推导很短。给定 c，观测到 z 的高斯似然除去与 c 无关的因子，展开得到 1 + s zᵀc。用它给每张图加权求和，再除以权重之和，一阶项里就减掉了均值的乘积。</p>
-<p>给每个样本的特征减去同一个常数，交叉协方差不变。把特征全部换成同一个常数，这一项就消失了。于是原本在纯噪声处相同的一组像素预测，前一种情形下只要交叉协方差非零，就开始随观测分化，后一种情形下却没有一阶变化。</p>
-<p>Detour 的实际路径还有一项来自像素本身。它前面的系数在纯噪声端是时间的二阶小量，特征项随时间线性增加。把状态除以噪声系数，展开到一阶，正好就得到上面的形式。论文还把特征重排到像素网格、重新缩放，计算协方差时一并算进去即可。</p>
-<p>这只说明理想估计器能用上什么。实际网络按速度损失训练，像素预测头未必学到了条件期望。更不能从这个展开式推出训练快了多少。我会查的是特征里还带着很强的噪声时，像素预测里已经出现了哪些可用的结构。</p>
-<h2 id="s3">需要领先多久，需要单独采样吗？</h2>
-<p><a class="cite" id="paper-2602-11401" href="https://arxiv.org/abs/2602.11401" title="Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation" target="_blank" rel="noopener noreferrer">Latent Forcing</a> 在同一个模型上做了两次单步预测。一次只让像素带有信号，一次只让 DINO 特征带有信号。把两次预测相对原图的像素误差调到相同，特征那组已经能辨出物体的轮廓和相对位置，像素那组还存在大范围的位置偏差。</p>
-<p>把两路的噪声时刻独立抽样来训练，就能固定权重，在推理时交换去噪次序。特征先走很短一段，随后两路共同去噪，已经取得了调整次序的大部分收益。待像素本身足够清晰，再给更干净的特征，对像素预测的帮助很小。</p>
-<p>比较这类方法，我会先查两路信号的尺度。<a class="cite" id="paper-2603-16792" href="https://arxiv.org/abs/2603.16792" title="V-Co: A Closer Look at Visual Representation Alignment via Co-Denoising" target="_blank" rel="noopener noreferrer">V-Co</a> 里，只改特征幅度就能配出调整时间表后的信噪比。两种做法都有效。单看时间戳，判断不了哪一路更早提供了有用信号。</p>
-<p>既然只需提前一小段，保留一整条特征采样轨迹还有多少必要？<a class="cite" id="paper-2610-11751" href="https://arxiv.org/abs/2610.11751" title="Dino Forcing Flow Models: Do not denoise what you can predict" target="_blank" rel="noopener noreferrer">DINO Forcing</a> 每步从当前状态预测特征，下一步用作条件。只加这条反馈，生成就有改善。额外监督它预测原图，增益很小。改成预测 MAE 特征，再换成 DINO，差距才明显拉开。这些比较固定了反馈结构，能把反馈本身的收益与预测目标的收益分开。</p>
-<p>作者还固定生成种子，只在某一步把反馈特征扰动一次。强扰动的影响在采样前段达到最大，却又错开了最初几步。扰动刚开始时的预测，后续还有机会纠正。太晚才加扰动，成图已经很难改变。另测末步特征的分类准确率，变化却很小。论文把变化归在图像细节上。可同一类里，物体的位置、姿态都能大幅改变，分类仍然全对。</p>
-<p>我最想再做一次类内随机配对。重新训练 Detour，每次取一张图片，独立地从同一类里重抽一份特征。特征的类条件分布、均值、分类准确率都不受影响，图与特征在类内的总体交叉协方差却归零。若收敛照样快，图和特征之间的逐样本对应就没有我判断的那么重要。</p></div>
- <details id="sources"><summary>论文与选读理由　<small>5 篇论文</small></summary><ol><li><small class="hint">用类均值消融和探针重训，检验提前认出类别能否解释加速。</small><a href="https://arxiv.org/abs/2611.38522" target="_blank" rel="noopener noreferrer" lang="en">Semantic Detour Flow: Pixel Diffusion that Decides Semantics First <span>↗</span></a></li><li><small class="hint">交代在特征空间生成的做法，区分类均值与单个样本的预测。</small><a href="https://arxiv.org/abs/2510.11690" target="_blank" rel="noopener noreferrer" lang="en">Diffusion Transformers with Representation Autoencoders <span>↗</span></a></li><li><small class="hint">固定模型交换两路去噪先后，检查何时能从特征恢复空间结构。</small><a href="https://arxiv.org/abs/2602.11401" target="_blank" rel="noopener noreferrer" lang="en">Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation <span>↗</span></a></li><li><small class="hint">检查改变特征幅度和提前特征去噪的信噪比关系。</small><a href="https://arxiv.org/abs/2603.16792" target="_blank" rel="noopener noreferrer" lang="en">V-Co: A Closer Look at Visual Representation Alignment via Co-Denoising <span>↗</span></a></li><li><small class="hint">拆开反馈与监督内容，再用单步扰动检验预测对成图的影响。</small><a href="https://arxiv.org/abs/2610.11751" target="_blank" rel="noopener noreferrer" lang="en">Dino Forcing Flow Models: Do not denoise what you can predict <span>↗</span></a></li></ol></details>
- </article><div class="turn"><a href="index.html"><small>首页</small>图像生成这一年</a><a href="index.html#c01" title="八讲目录" aria-label="八讲目录">目录</a><a href="02.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>只换解码器，就能改变生成质量</a></div>
+<p>我更在意换一颗种子，模型从什么时候开始给出不同的构图。固定类别，把图像记成 x，特征记成 c。高噪声时先看一个简化的观测 z = ε + s c，ε 是独立标准高斯。让 s 从零慢慢增大，平方误差下最优的图像预测，展开到一阶是</p>
+<p class="math">E[x | z] = E[x] + s Cov(x, c) z + O(s²)。</p>
+<p>这个式子用贝叶斯公式就能算。给每张候选图片的权重正比于 exp(s zᵀc − s²‖c‖²/2)，把加权平均的分子分母分别展开，正好剩下交叉协方差。</p>
+<p>在同一个类别里，给所有特征减去同一个向量，协方差不动。把特征换成类均值，这一项就没了。Detour 的路径在纯噪声端还含有原图本身，不过把噪声系数归一以后，原图那一项要到二阶才出现。这是我愿意拿这个简化例子来看它的原因。还可以做得更干净，给每张图独立重抽一份同类特征。这样连特征本身的分布都没动，图和特征之间逐张的对应关系却消失了。</p>
+<p>恰好有人在另一种训练里做过这个对照。<a class="cite" id="paper-2611-29547" href="https://arxiv.org/abs/2611.29547" title="Align the Pair, Not the Sample: Representation Alignment for Faster and Better One-Step Generators" target="_blank" rel="noopener noreferrer">RePrime</a> 给一张加噪照片做重建，让网络中间层对齐原图的 DINO 特征。换成另一张同类照片，只剩很少的收益。用回自己的照片，却把特征的空间位置打乱，收益回来一半左右。图也对，位置也对，效果最好。</p>
+<p>一个实验改了生成路径，另一个改的是辅助监督。两边的收益没法直接换算。可看到打乱位置那一项，我愿意把开头的想法说得更具体些。粗到暂时分不清毛发没有关系，粗到连头朝哪边都分不清，就会让后面许多位置重新猜一遍。</p>
+<h2 id="s2">结构要领先多少</h2>
+<p><a class="cite" id="paper-2606-22527" href="https://arxiv.org/abs/2606.22527" title="Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories" target="_blank" rel="noopener noreferrer">Trajectory Forcing</a> 把这种粗细做得很直观。同一块区域里，每个位置都填上这块的平均特征。前景先共用一份，分出部件以后，各个部件再用各自的。头和躯干可以暂时共用一份特征，头朝左还是朝右，光看前景轮廓就已经能猜到一些。更有意思的是，边界可以很锐利。这里省掉的细节是区域内部的差异，和抹掉高频不完全是一回事。</p>
+<p>这就得替少步采样算一笔账。总共只够调用几次网络，单独给特征多走一步，像素就少了一次更新。</p>
+<p><a class="cite" id="paper-2602-11401" href="https://arxiv.org/abs/2602.11401" title="Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation" target="_blank" rel="noopener noreferrer">Latent Forcing</a> 有一组图，专门挑了像素误差相当的两次单步预测。一次只有像素带信号，另一次只有特征带信号。后者已经看得出物体轮廓，前者在很大一片区域里连位置都偏了。既然如此，先把特征彻底生成好，再动像素，似乎是很自然的选择。</p>
+<p>有意思的是，光看这两幅图没法决定下一次该更新谁。特征已经领先了一段，剩下的预算再多分给它一些，还是让像素尽快用上这份信息？</p>
+<p>把同一个模型的两路去噪次序调一调，特征只需先走一小段，随后一起更新，就已经有了大部分收益。这里的「先」甚至不用全靠调时间。<a class="cite" id="paper-2603-16792" href="https://arxiv.org/abs/2603.16792" title="V-Co: A Closer Look at Visual Representation Alignment via Co-Denoising" target="_blank" rel="noopener noreferrer">V-Co</a> 把特征幅度放大，也能配出相同的信噪比。比起两条时间表差几步，我更想知道，轮到像素预测时，模型手里已经有多可靠的空间信息。</p>
+<p>顺着这个想法，第二条采样轨迹也可以省掉。<a class="cite" id="paper-2610-11751" href="https://arxiv.org/abs/2610.11751" title="Dino Forcing Flow Models: Do not denoise what you can predict" target="_blank" rel="noopener noreferrer">DINO Forcing</a> 从当前状态预测一份特征，下一步直接拿来用。固定生成种子，只在某一步把这份特征扰乱一次。对成图影响最大的时刻落在采样前段，偏偏又避开了最初几步。</p>
+<p>太早，模型给出的结构还不可靠。太晚，像素自己就够用了。要是只给我一笔额外的计算预算，我愿意花在这中间，趁模型已经看出这张图和同类的区别，而大部分像素还用得上这个区别。</p></div>
+ <details id="sources"><summary>论文与选读理由　<small>7 篇论文</small></summary><ol><li><small class="hint">对比把表征用作中间层监督和用作生成变量。</small><a href="https://arxiv.org/abs/2510.11690" target="_blank" rel="noopener noreferrer" lang="en">Diffusion Transformers with Representation Autoencoders <span>↗</span></a></li><li><small class="hint">用类原型消融区分类别信息与逐张结构。</small><a href="https://arxiv.org/abs/2611.38522" target="_blank" rel="noopener noreferrer" lang="en">Semantic Detour Flow: Pixel Diffusion that Decides Semantics First <span>↗</span></a></li><li><small class="hint">在同一重建任务中把类别、实例、空间对应分开。</small><a href="https://arxiv.org/abs/2611.29547" target="_blank" rel="noopener noreferrer" lang="en">Align the Pair, Not the Sample: Representation Alignment for Faster and Better One-Step Generators <span>↗</span></a></li><li><small class="hint">区域均值能保留边界，区分语义粒度和像素频率。</small><a href="https://arxiv.org/abs/2606.22527" target="_blank" rel="noopener noreferrer" lang="en">Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories <span>↗</span></a></li><li><small class="hint">同等像素误差下比较布局，再用同一模型交换生成先后。</small><a href="https://arxiv.org/abs/2602.11401" target="_blank" rel="noopener noreferrer" lang="en">Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation <span>↗</span></a></li><li><small class="hint">核对特征的领先是否也能通过改变幅度获得。</small><a href="https://arxiv.org/abs/2603.16792" target="_blank" rel="noopener noreferrer" lang="en">V-Co: A Closer Look at Visual Representation Alignment via Co-Denoising <span>↗</span></a></li><li><small class="hint">从联合去噪过渡到预测并反馈，检查哪些时刻最依赖表征。</small><a href="https://arxiv.org/abs/2610.11751" target="_blank" rel="noopener noreferrer" lang="en">Dino Forcing Flow Models: Do not denoise what you can predict <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="index.html"><small>首页</small>图像生成这一年</a><a href="index.html#c01" title="八讲目录" aria-label="八讲目录">目录</a><a href="02.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>Priming 把大半训练算力花在了重建上</a></div>
  <dialog aria-label="论文原图"><button type="button" class="close" aria-label="关闭" autofocus>×</button><img alt=""><p></p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 ↑</a></footer></body></html>
