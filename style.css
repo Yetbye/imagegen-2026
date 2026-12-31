@@ -6,7 +6,7 @@
 body,h1,h2,h3,p,figure,ol{margin:0}
 h1,h2,h3{font:700 1em/1.42 var(--title);text-wrap:balance}
 a,button,select,summary{cursor:pointer;color:inherit;text-decoration:none}
-a:hover,button:hover,nav a[aria-current],.top,.textlink,.cite,figcaption a{color:var(--red)}
+a:hover,button:hover,nav a[aria-current],.top,.cite,figcaption a{color:var(--red)}
 button{border:0;background:transparent;padding:0;font:inherit}
 img{display:block;width:100%;height:auto}
 :focus-visible{outline:2px solid var(--red);outline-offset:4px}
@@ -41,15 +41,13 @@ footer{margin-top:70px;padding:24px 0 36px;border-top:1px solid var(--line);colo
 
 
 .section-head{padding-bottom:18px;border-bottom:1px solid var(--ink)}
-.section-head h2,#end h2{font-size:26px}
+.section-head h2{font-size:26px}
 .toc{column-gap:6%;row-gap:0}
 .entry{border-bottom:1px solid var(--line);padding:28px 0 32px}
 .entry small,.front small{color:var(--red);display:flex;align-items:center;gap:12px;font-size:14px}
 i{width:23px;border-bottom:1px solid currentColor}
 .entry h3{margin:10px 0;font-size:clamp(21px,1.78vw,25px);text-wrap:pretty}
-.entry p,#end p{font:16px/1.85 var(--body);color:var(--dim)}
-#end{margin-top:70px;display:grid;grid-template-columns:1fr 3fr;gap:6%;align-items:baseline}
-#end p{margin-bottom:16px}
+.entry p{font:16px/1.85 var(--body);color:var(--dim)}
 article{max-width:var(--measure);margin:auto;position:relative}
 .front{padding:68px 0 26px}
 .front a{color:var(--dim);display:inline-block;margin-right:24px;font-size:14px}
@@ -66,8 +64,8 @@ article{max-width:var(--measure);margin:auto;position:relative}
 .large .prose{font-size:21px}
 .prose p{margin-bottom:1.2em;text-wrap:pretty}
 .prose h2{margin:2.1em 0 .82em;font-size:1.42em}
-.prose a,.textlink{border-bottom:1px solid #d4ab9e}
-.cite:hover,figcaption a:hover,.textlink:hover,.cite:target{background:#fae6dc}
+.prose a{border-bottom:1px solid #d4ab9e}
+.cite:hover,figcaption a:hover,.cite:target{background:#fae6dc}
 .plate{margin:2.2em auto;padding:18px 0 14px;border-block:1px solid var(--line)}
 .panels{align-items:start}
 .p1{grid-template-columns:1fr}
@@ -130,13 +128,12 @@ li div a{color:var(--red)}
 
 
 
- .toc,#end{grid-template-columns:1fr;gap:0}
- #end h2{margin-bottom:16px}
- .section-head h2,#end h2{font-size:23px}
+ .toc{grid-template-columns:1fr;gap:0}
+ .section-head h2{font-size:23px}
  .section-head{padding-bottom:14px}
  .entry{padding:22px 0 24px}
  .entry h3{margin:7px 0}
- .entry p,#end p{font-size:15px}
+ .entry p{font-size:15px}
  .front{padding:34px 0 18px}
  .front h1{font-size:clamp(25px,6.8vw,32px);margin-top:14px}
  .front a{margin-right:12px}
@@ -187,7 +184,7 @@ nav{gap:42px;letter-spacing:.05em}
 .feature img,.printthumb img{transition:transform .45s ease}
 .feature:hover img,.entry:hover img{transform:translateY(-4px)}
 .section-head{padding:0 0 16px;border-color:#8b98a3}
-.section-head h2,#end h2{font-size:25px}
+.section-head h2{font-size:25px}
 .section-head span{letter-spacing:.05em}
 .toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%;row-gap:0}
 .entry{display:block;padding:28px 0 30px}
@@ -200,8 +197,6 @@ nav{gap:42px;letter-spacing:.05em}
 .printthumb{margin-top:12px}
 .entry:hover h3{color:var(--red)}
 .entry:hover b{color:var(--red)}
-#end{border-top:1px solid var(--ink);padding-top:32px;grid-template-columns:1fr 2.4fr}
-#end>div{max-width:680px}
 .article .front{width:min(calc(100vw - 2 * var(--gutter) - 18px),1020px);position:relative;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:1.27fr 1fr;gap:6%;align-items:center;margin-bottom:2.7rem;padding:44px 0 38px;border-bottom:1px solid var(--line)}
 .front h1{font-size:clamp(31px,3vw,44px);line-height:1.5;letter-spacing:.01em}
 .front a{margin-right:18px}
@@ -254,14 +249,13 @@ nav{gap:42px;letter-spacing:.05em}
  .actions{gap:23px}
  .actions .start{padding:10px 18px}
  .section-head{padding-bottom:13px}
- .section-head h2,#end h2{font-size:21px}
+ .section-head h2{font-size:21px}
  .section-head span{font-size:11.5px}
  .toc{grid-template-columns:1fr}
  .entry{padding:22px 0}
  .entry h3{font-size:20px;margin:9px 0 6px}
  .entry p{font-size:15px}
  .entry small{font-size:13px}
- #end{grid-template-columns:1fr;padding-top:24px;margin-top:48px}
  .article .front{width:100%;display:block;margin:0 0 16px;padding:32px 0 20px;border:0}
  .front h1{font-size:clamp(25px,6.9vw,32px);margin-top:10px}
  .opener{max-width:320px;width:77%;margin:20px auto 0}
