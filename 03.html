@@ -1,47 +1,49 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>先画结构，再补细节。什么算结构？ · 表征结构分析｜图像生成这一年</title><meta name="description" content="把 x² 改成 x₂，纸上只动了一小块。把草地的纹理全部换掉，画面的结构倒可以一点没变。">
+<title>先画结构，就该先画低频吗？ · 表征结构分析｜图像生成这一年</title><meta name="description" content="把 x² 改成 x₂，纸上只动了一小块。把前景里每个图块都填成同一个值，轮廓却还能保留得很精确。">
 <meta name="theme-color" content="#fcfbf6"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/03.html">
-<meta property="og:title" content="先画结构，再补细节。什么算结构？ · 表征结构分析｜图像生成这一年"><meta property="og:description" content="把 x² 改成 x₂，纸上只动了一小块。把草地的纹理全部换掉，画面的结构倒可以一点没变。">
+<meta property="og:title" content="先画结构，就该先画低频吗？ · 表征结构分析｜图像生成这一年"><meta property="og:description" content="把 x² 改成 x₂，纸上只动了一小块。把前景里每个图块都填成同一个值，轮廓却还能保留得很精确。">
 <meta property="og:image" content="https://yetbye.github.io/imagegen-2026/prints/03.png"><meta property="og:image:alt" content="几片深浅不同的蓝色拼成一只卧猫，尾巴围着红球。"><meta property="og:image:width" content="1536"><meta property="og:image:height" content="1024"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/03.html">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="先画结构，再补细节。什么算结构？ · 表征结构分析｜图像生成这一年"><meta name="twitter:description" content="把 x² 改成 x₂，纸上只动了一小块。把草地的纹理全部换掉，画面的结构倒可以一点没变。"><meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="先画结构，就该先画低频吗？ · 表征结构分析｜图像生成这一年"><meta name="twitter:description" content="把 x² 改成 x₂，纸上只动了一小块。把前景里每个图块都填成同一个值，轮廓却还能保留得很精确。"><meta property="og:type" content="article">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
 <body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top">YETBYE <span>/</span> <b>IMAGEGEN</b></a>
  <nav id="nav"><a href="index.html#contents">八讲目录</a><a href="papers.html">论文索引</a><a href="index.html#end">关于选文</a></nav>
  <div class="tools"><button class="size" aria-label="放大正文" aria-pressed="false">文<span>大</span></button>
  <button class="menu" aria-label="打开导航" aria-controls="nav" aria-expanded="false">菜单</button></div></header>
 <main id="main">
- <article><div class="front"><div><a href="index.html#c03">图像生成这一年</a><small>第三讲 <i></i> 表征结构分析</small><h1><span>先画结构，再补细节。</span><span>什么算结构？</span></h1></div>
+ <article><div class="front"><div><a href="index.html#c03">图像生成这一年</a><small>第三讲 <i></i> 表征结构分析</small><h1><span>先画结构，</span><span>就该先画低频吗？</span></h1></div>
  <figure class="opener"><button type="button" aria-label="放大题图" aria-haspopup="dialog"><img src="prints/03.png" width="1536" height="1024" alt="几片深浅不同的蓝色拼成一只卧猫，尾巴围着红球。" fetchpriority="high"></button><figcaption>每一片都只有一种颜色，耳朵的方向依然清楚。 · AI 辅助绘制</figcaption></figure></div>
- <div class="sections"><a href="#s1"><b>01</b>缩小以后还看得见的东西</a><a href="#s2"><b>02</b>两种平均</a><a href="#s3"><b>03</b>手挪开以后，杯子怎么办</a></div>
- <div class="prose"><p>「先生成大致的结构，再慢慢补上细节。」讲图像生成，这句话我自己也常说。前半句具体指什么，拿一行公式来试，马上就有点麻烦。</p>
-<p>把 x² 改成 x₂。两个字符都写对了，字形、颜色也不用动，只要把那个小小的 2 往下挪。缩成一张很小的图，两张看起来差不多。可要我给一个数学排版程序提要求，这个 2 属于上标还是下标，得在挑字体、调粗细以前就说清楚。</p>
-<p>反过来，一大片草地上的纹理全换了，改动的像素多得多，我仍然愿意说这张图的结构没动。</p>
-<p>所以我想把「先画结构」和「先画低频」分开谈。后一句已经有了很好的实验。前一句到底在说什么，还有不少可以琢磨的地方。</p>
-<h2 id="s1">缩小以后还看得见的东西</h2>
-<p><a class="cite" id="paper-2607-28760" href="https://arxiv.org/abs/2607.28760" title="WaiT for the Signal: Simple Frequency-Aware Flow-Matching" target="_blank" rel="noopener noreferrer">WaiT</a> 里有个直观的做法。让 JiT 照常采样，把途中经过的图像存下来，和每条轨迹自己的终图配成对。分别做 Haar 小波分解，看看中间图里的低频和高频，各自透露了多少关于最终结果的信息。</p>
-<p>低频早早就有了用处。高频还很接近纯噪声的时候，少算它一会儿，确实能省下不少计算。我对其中一种安排尤其感兴趣。低频先走，走到半途，高频也加进来，最后一起画完。把低频彻底画好再让高频进场，反倒在这组比较里花了更多算力，生成得也差些。</p>
-<p>这个区别很小，却刚好改动了原先那句话里我最拿不准的一个字。先画，未必需要先画「完」。</p>
-<p>再看作者怎样算互信息。许多张图、许多位置的系数配好对，合在一起统计。现在把成对的系数一起打乱，直方图一格都不会变。仅凭这条曲线，自然也读不出右上角的 2 到底在第几步定下了位置。</p>
-<p>小波保留了位置，统计这条曲线时却没再区分位置。</p>
-<h2 id="s2">两种平均</h2>
-<p>第一讲里，<a class="cite" id="paper-2611-38522" href="https://arxiv.org/abs/2611.38522" title="Semantic Detour Flow: Pixel Diffusion that Decides Semantics First" target="_blank" rel="noopener noreferrer">Semantic Detour Flow</a> 把同一类照片的特征做平均，用这个均值指导生成，加速的收益丢了大半。到了 <a class="cite" id="paper-2606-22527" href="https://arxiv.org/abs/2606.22527" title="Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories" target="_blank" rel="noopener noreferrer">Trajectory Forcing</a>，我又看到一次平均。这一次，作者索性把一个部件里所有位置的特征换成同一个值，专门让模型去生成这样一幅图。</p>
-<p>拿题图里那只侧身的猫来说。耳朵内部只有一种颜色，脸上也只有一种颜色。沿着图块网格把各自的区域填满，耳朵立着还是往后压，耳尖朝哪边，照样交代得很清楚。</p>
-<p>差别就出在两次平均分别固定了什么。前一次固定画布坐标。这个位置在甲图里是耳朵，在乙图里是墙，照平均不误。后一次先在一张图里分好区域。耳朵占哪些格子，这个问题在求均值以前已经有了答案。即便区域内部不留一点纹理，边界还可以相当曲折。</p>
-<p>这个办法让我重新考虑了给一张草图算信息量的方式。只数它用了几种颜色，很容易低估它。把每种颜色分别该填在哪儿也写下来，往往要费不少笔墨。</p>
+ <div class="sections"><a href="#s1"><b>01</b>低频能省下多少误差</a><a href="#s2"><b>02</b>平均以前，先分区域</a><a href="#s3"><b>03</b>什么算结构</a></div>
+ <div class="prose"><p>我说的图像结构，是图像里各部分之间必须满足的关系。讲生成时常把「先画结构」和「先画低频」当成一回事。拿一行公式来试，区别就出来了。</p>
+<p>把 x² 改成 x₂。两个字符都写对了，字形、颜色也不用动，只要把那个小小的 2 往下挪。缩成一张很小的图，两张看起来差不多。可对一个数学排版程序，上标还是下标，得在挑字体、调粗细以前就说清楚。</p>
+<p>把哪些频率留到后面算，关系到能省多少计算。哪些关系得先定下来，决定了往后还有多少种画法。</p>
+<h2 id="s1">低频能省下多少误差</h2>
+<p><a class="cite" id="paper-2603-14645" href="https://arxiv.org/abs/2603.14645" title="Spectrum Matching: a Unified Perspective for Superior Diffusability in Latent Diffusion" target="_blank" rel="noopener noreferrer">Spectrum Matching</a> 挑出 ImageNet 里的几个类别，每一类先算一张平均图。给照片加噪，把类别也告诉训练好的 JiT，让它预测原图。拿来作对照的猜法很省事，忽略带噪图像，按类别交出那张平均图。</p>
+<p>把平方误差按频率拆开，扣掉各颜色通道的直流分量，只统计 JiT 比类平均图预测得更准的那部分。按训练时的权重合起来，约 95% 的误差降幅集中在低频。</p>
+<p>我想知道，同一段频率原本就占了多少误差。类平均图在每个频率上的均方误差，恰好就是这个频率上的类内方差。刚才那段低频，原本就占了约 91% 的类内方差。</p>
+<p>哪怕模型在每个频率上都消掉相同比例的误差，合起来看，低频照样占大头。</p>
+<p>要决定先画什么，我更愿意看作者按频率画出来的另一组曲线。把每段频率单独拿出来看，原先光凭类别猜不准的部分，有多大比例已经能靠带噪的图像预测出来？噪声还很重时，低频已经有了些准头，高频依旧很难猜。</p>
+<p><a class="cite" id="paper-2607-28760" href="https://arxiv.org/abs/2607.28760" title="WaiT for the Signal: Simple Frequency-Aware Flow-Matching" target="_blank" rel="noopener noreferrer">WaiT</a> 干脆省掉了采样初期的高频计算。用 Haar 小波分解一张图，先生成小方格里的平均颜色，晚些时候再算格子内部的差异。</p>
+<p>高频晚到什么程度合适？附录里有两个版本，计算量刚好相同。一个版本把小图彻底画好，再以它为条件做超分。另一个让高频早一点进来，有一段时间，高低频都带着噪声，还能一起改。后者的生成 FID 低一些。论文最后选的方案干脆让两边同时画完，计算量还少些，生成 FID 又降了一点。</p>
+<p>先画，未必需要先画完。</p>
+<p>但要给网络的中间层加一道辅助任务，我倒不会急着让它再学一遍低频。那篇统计误差的 Spectrum Matching 里，作者给 REPA 挑对齐目标时，主动滤掉了一部分低频。</p>
+<p>作者把 DINO 特征图用不同尺度模糊两次，取两次结果的差，保留中间一段频率。用它来做对齐，SiT 训练初期的生成效果比用 iREPA 的空间归一化略差，练到最后反倒略好。</p>
+<p>像素图和 DINO 特征图上的频率不能直接换算。我在意的是，挑辅助任务时还得看主任务已经擅长了什么。整张图的明暗分布很值得预测，两个相邻的图块该不该一样，可能更值得单独教。</p>
+<h2 id="s2">平均以前，先分区域</h2>
+<p>同样是把一批特征取平均，第一讲的 <a class="cite" id="paper-2611-38522" href="https://arxiv.org/abs/2611.38522" title="Semantic Detour Flow: Pixel Diffusion that Decides Semantics First" target="_blank" rel="noopener noreferrer">Semantic Detour Flow</a> 固定画布坐标，在同类照片之间求均值。即使同一个位置在一张图里属于前景，在另一张图里属于背景，这两个特征也会被平均到一起。在这组消融里，同类照片共用一份特征，原先同等训练预算下的收益丢了大半。</p>
+<p><a class="cite" id="paper-2606-22527" href="https://arxiv.org/abs/2606.22527" title="Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories" target="_blank" rel="noopener noreferrer">Trajectory Forcing</a> 把平均挪到一张图里面做。先给一张图里的 DINO 特征做聚类，分出前景和背景，再根据特征和位置把前景细分到部件。每个部件里所有图块的特征都换成该部件的均值，拿来当这一层的生成目标。</p>
+<p>拿下面的熊猫来说。最粗的训练目标，整张图只用前景和背景两个向量。要把这幅特征图完整地写下来，却还得交代哪些格子属于熊猫。光是这份归属就能在图块网格上勾出轮廓。</p>
+<p>把前景和背景的均值记成 a 和 b。横竖相邻的格子，两两做差，把差向量的长度平方加起来。同一区域内部全是零。假如有 N 对相邻格子分属前景和背景，求和的结果恰好是 N ‖a − b‖²。</p>
+<p>相邻差分对高频更敏感。即使两个均值和前景面积完全一样，前景和背景相接的边越多，这个量就越大。语义上最粗的目标也能保留锐利的分界。按部件取平均，跟把整幅图低通一次，简化掉的东西不同。</p>
 <figure class="plate" id="figure"><div class="panels p1"><button type="button" title="放大原图" aria-label="放大原图，Trajectory Forcing · 图 9，同一对样本，三个干预层级" aria-haspopup="dialog"><img src="figures/03.png" width="1704" height="1367" alt="Trajectory Forcing · 图 9，同一对样本，三个干预层级" loading="lazy"></button></div>
  <figcaption>把犬的特征换到熊猫图像中。从上到下，编辑对象依次为前景、部件和子部件。看最右一列，先是整个主体被换掉，最后主要变了鼻子。<small><a href="https://arxiv.org/html/2606.22527v1#Pt0.A2.F9">Trajectory Forcing · 图 9 ↗</a>　Merve Kocabas, Gege Gao, Bernhard Schölkopf, Andreas Geiger　<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></figcaption></figure>
-<p>有了区域，还能做一件缩小图像不太好做的事。保留各区域的代表特征，把边界上的几个格子从耳朵划给背景，耳朵就短了。反过来，保留格子的归属，把这一块的特征换掉，才有机会单独改它的内容。原文做了不同层级的特征替换，改到很细的层级时，甚至可以主要换掉鼻子。</p>
-<p>这里的部件是研究者先用特征和位置聚类，再教生成器去学的。普通 DiT 自己会把什么当成一个部件，我反倒想从它犯的错里找。</p>
-<h2 id="s3">手挪开以后，杯子怎么办</h2>
-<p><a class="cite" id="paper-2602-11401" href="https://arxiv.org/abs/2602.11401" title="Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation" target="_blank" rel="noopener noreferrer">Latent Forcing</a> 在像素误差相当的两张预测里，挑出过主体位置还拿不准和轮廓已经相当明确的例子。<a class="cite" id="paper-2610-11751" href="https://arxiv.org/abs/2610.11751" title="Dino Forcing Flow Models: Do not denoise what you can predict" target="_blank" rel="noopener noreferrer">DINO Forcing</a> 做了相反方向的尝试，扰动中间预测的特征，成图变了不少，末尾的特征仍能认对类别。</p>
-<p>一个按像素数错了多少，一个按类别看还对不对。中间漏掉了一件我觉得更关乎结构的事。改了这里，别处有哪些地方理应跟着改？</p>
-<p>假设一只手握着玻璃杯。把手指挪开，原先挡住的杯沿要接起来，玻璃上的反光也该变。要是模型只改了手指那一小块，其余像素分毫没动，凭局部编辑的保留率，它表现得好极了。可惜玻璃上还映着一根已经不存在的手指。</p>
-<p>我愿意把这种依赖也算到结构里。它有方向，甚至会越过物体边界。手挪开了，倒影得动。只把玻璃换成磨砂的，手大可以留在原处。</p>
-<p>手指和杯子这个例子倒可以做成实验。拿同一组手势，换上透明玻璃杯和不反光的纸杯，分别把食指抬起来。杯身上特意留一行小字。要保留的是那行字的内容，要消失的是手指的倒影。假如换成纸杯，原本需要重画的地方又该少一些。比起把杯身上的变化统统算成损失，我更想知道模型会不会随材质改变它动笔的范围。</p>
-<p>这让我想试一种稍微不同的生成次序。先让模型决定谁挡住了谁，什么东西握在谁的手里，哪些区域应该共用一个光源。允许它边画边修正轮廓。至于用多大的特征图来记这些关系，可以晚点再选。</p>
-<p>毕竟写下 x² 的时候，纸上的 2 究竟有多大，我还没想好。它得待在右上角，这件事倒是早就定了。</p></div>
- <details id="sources"><summary>论文与选读理由　<small>5 篇论文</small></summary><ol><li><small class="hint">低频先含有信息，是否就该先把它完全生成好？</small><a href="https://arxiv.org/abs/2607.28760" target="_blank" rel="noopener noreferrer" lang="en">WaiT for the Signal: Simple Frequency-Aware Flow-Matching <span>↗</span></a></li><li><small class="hint">同类照片按位置平均，什么在求平均时被混到了一起。</small><a href="https://arxiv.org/abs/2611.38522" target="_blank" rel="noopener noreferrer" lang="en">Semantic Detour Flow: Pixel Diffusion that Decides Semantics First <span>↗</span></a></li><li><small class="hint">先保存各图块属于哪个部件，再看区域内部的特征能简化到什么程度。</small><a href="https://arxiv.org/abs/2606.22527" target="_blank" rel="noopener noreferrer" lang="en">Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories <span>↗</span></a></li><li><small class="hint">同等像素误差的预测可以有不同的空间布局。</small><a href="https://arxiv.org/abs/2602.11401" target="_blank" rel="noopener noreferrer" lang="en">Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation <span>↗</span></a></li><li><small class="hint">类别正确仍不能判定物体间的依赖保留了多少。</small><a href="https://arxiv.org/abs/2610.11751" target="_blank" rel="noopener noreferrer" lang="en">Dino Forcing Flow Models: Do not denoise what you can predict <span>↗</span></a></li></ol></details>
+<p>看最右边一列。把犬的特征换进来，换在粗层，整个主体变了。往下选到子部件，主要变了鼻子。同一篇论文还试了另一种编辑。想把鼻子改大一点，周围几个图块改用鼻子的均值就行。一个操作保留选区，替换内容。另一个保留两边各自的代表特征，移动分界。</p>
+<p>给真实照片做训练目标，先有了分区才去求均值。生成器从噪声出发，第一层自己就得定下前景占哪几格。等它细化到部件以后，作者把生成结果逐层重新聚类。每个子区域按多数图块的归属认定父区域，再数落在父区域以外的图块，发现它们只占很小一部分。这个检验比看一排逐渐变清晰的图更合我意。它事先说清楚了，细化以后到底要保住什么。</p>
+<h2 id="s3">什么算结构</h2>
+<p><a class="cite" id="paper-2602-11401" href="https://arxiv.org/abs/2602.11401" title="Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation" target="_blank" rel="noopener noreferrer">Latent Forcing</a> 挑出过像素均方误差相当的两张预测。只有 DINO 特征带信号的那张，主体位置已经清楚。只有像素带信号的那张，轮廓还拿不准。换个极端，只看类别，也很容易漏掉变化。<a class="cite" id="paper-2610-11751" href="https://arxiv.org/abs/2610.11751" title="Dino Forcing Flow Models: Do not denoise what you can predict" target="_blank" rel="noopener noreferrer">DINO Forcing</a> 在采样中途扰动一次预测的特征，成图可以变不少，末步特征的分类准确率却没怎么变。</p>
+<p>回到开头的定义。一个图块归哪个部件，部件之间怎样排列，谁遮住了谁，这些关系定下来，改动一处，就能推断别处该保留什么、重算什么。对 Trajectory Forcing，可以检查细分时的越界。对遮挡关系，可以检查改动前景以后，背景应该露出的部分有没有跟着变。</p>
+<p>这也是我对 Code to Image 感兴趣的地方。把 x² 交给排版程序，谁是谁的上标已经写在代码里。换个字体，两个字符的大小、间距和位置都可以重新算，这层关系用不着再猜一次。</p></div>
+ <details id="sources"><summary>论文与选读理由　<small>6 篇论文</small></summary><ol><li><small class="hint">拿类内方差作比较，解释为什么低频上的误差降幅大。再看主动抑制部分低频的表征对齐实验。</small><a href="https://arxiv.org/abs/2603.14645" target="_blank" rel="noopener noreferrer" lang="en">Spectrum Matching: a Unified Perspective for Superior Diffusability in Latent Diffusion <span>↗</span></a></li><li><small class="hint">在相同计算量下，低频要先生成到什么程度，高频才适合加入。</small><a href="https://arxiv.org/abs/2607.28760" target="_blank" rel="noopener noreferrer" lang="en">WaiT for the Signal: Simple Frequency-Aware Flow-Matching <span>↗</span></a></li><li><small class="hint">固定坐标，跨同类照片平均，观察丢失单张图的空间对应后留下多少收益。</small><a href="https://arxiv.org/abs/2611.38522" target="_blank" rel="noopener noreferrer" lang="en">Semantic Detour Flow: Pixel Diffusion that Decides Semantics First <span>↗</span></a></li><li><small class="hint">在单张图内按部件平均，检验最粗的语义层保留了什么边界。</small><a href="https://arxiv.org/abs/2606.22527" target="_blank" rel="noopener noreferrer" lang="en">Trajectory Forcing: Structure-First Generation with Controllable Semantic Trajectories <span>↗</span></a></li><li><small class="hint">固定像素误差，比较主体的轮廓是否已经确定。</small><a href="https://arxiv.org/abs/2602.11401" target="_blank" rel="noopener noreferrer" lang="en">Latent Forcing: Reordering the Diffusion Trajectory for Pixel-Space Image Generation <span>↗</span></a></li><li><small class="hint">成图发生变化时，读出正确类别还漏掉了哪些关系。</small><a href="https://arxiv.org/abs/2610.11751" target="_blank" rel="noopener noreferrer" lang="en">Dino Forcing Flow Models: Do not denoise what you can predict <span>↗</span></a></li></ol></details>
  </article><div class="turn"><a href="02.html"><small>上一讲</small>生成模型究竟能从重建中学到什么？</a><a href="index.html#c03" title="八讲目录" aria-label="八讲目录">目录</a><a href="04.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>一步生成，省掉的那些步去哪了？</a></div>
  <dialog aria-label="论文原图"><button type="button" class="close" aria-label="关闭" autofocus>×</button><img alt=""><p></p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 ↑</a></footer></body></html>

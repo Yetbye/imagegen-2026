@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>没有指定的答案，生成器怎么学？ · 如何理解生成任务｜图像生成这一年</title><meta name="description" content="每个位置都预测对了，整张图仍有一半机会画错。即便每批都做最优配对，训练也可能把正确的分布改坏。">
+<title>没有指定的答案，生成器怎么学？ · 如何理解生成任务｜图像生成这一年</title><meta name="description" content="一张图完全合理，模型仍然应该少画几张这样的图。训练时怎么让模型知道这一点？">
 <meta name="theme-color" content="#fcfbf6"><link rel="canonical" href="https://yetbye.github.io/imagegen-2026/06.html">
-<meta property="og:title" content="没有指定的答案，生成器怎么学？ · 如何理解生成任务｜图像生成这一年"><meta property="og:description" content="每个位置都预测对了，整张图仍有一半机会画错。即便每批都做最优配对，训练也可能把正确的分布改坏。">
+<meta property="og:title" content="没有指定的答案，生成器怎么学？ · 如何理解生成任务｜图像生成这一年"><meta property="og:description" content="一张图完全合理，模型仍然应该少画几张这样的图。训练时怎么让模型知道这一点？">
 <meta property="og:image" content="https://yetbye.github.io/imagegen-2026/prints/06.png"><meta property="og:image:alt" content="三只猫姿态各异，身后的蓝色长影朝着同一个方向。"><meta property="og:image:width" content="1536"><meta property="og:image:height" content="1024"><meta property="og:url" content="https://yetbye.github.io/imagegen-2026/06.html">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="没有指定的答案，生成器怎么学？ · 如何理解生成任务｜图像生成这一年"><meta name="twitter:description" content="每个位置都预测对了，整张图仍有一半机会画错。即便每批都做最优配对，训练也可能把正确的分布改坏。"><meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="没有指定的答案，生成器怎么学？ · 如何理解生成任务｜图像生成这一年"><meta name="twitter:description" content="一张图完全合理，模型仍然应该少画几张这样的图。训练时怎么让模型知道这一点？"><meta property="og:type" content="article">
 <link rel="stylesheet" href="style.css"><script src="reader.js" defer></script></head>
 <body id="top" class="article"><a href="#main" class="skip">跳到正文</a><header><a class="brand" href="index.html#top">YETBYE <span>/</span> <b>IMAGEGEN</b></a>
  <nav id="nav"><a href="index.html#contents">八讲目录</a><a href="papers.html">论文索引</a><a href="index.html#end">关于选文</a></nav>
@@ -14,36 +14,34 @@
 <main id="main">
  <article><div class="front"><div><a href="index.html#c06">图像生成这一年</a><small>第六讲 <i></i> 如何理解生成任务</small><h1><span>没有指定的答案，</span><span>生成器怎么学？</span></h1></div>
  <figure class="opener"><button type="button" aria-label="放大题图" aria-haspopup="dialog"><img src="prints/06.png" width="1536" height="1024" alt="三只猫姿态各异，身后的蓝色长影朝着同一个方向。" fetchpriority="high"></button><figcaption>三只猫可以各坐各的，影子却得照着同一个太阳来画。 · AI 辅助绘制</figcaption></figure></div>
- <div class="sections"><a href="#s1"><b>01</b>把像素换成图像码，困难还在</a><a href="#s2"><b>02</b>给了两份噪声，模型用了哪一份</a><a href="#s3"><b>03</b>给每个样本挑最合适的真图也会出错</a></div>
- <div class="prose"><p>给定一张加噪图片，要求恢复原图，训练数据提供了明确的答案。给定一份纯噪声，要求生成一张猫的图片，训练集中没有哪一只猫天然属于这份噪声。</p>
-<p>我觉得这是理解一步生成最好的起点。如果仍然想用回归来训练，给每个样本定目标的时候，我们手里到底有什么信息？</p>
-<h2 id="s1">把像素换成图像码，困难还在</h2>
-<p>假设只有两张图，编码以后恰好是 00 和 11，出现的机会相同。模型一次预测两个位置，每个位置用交叉熵训练。最好的预测很容易写出来，零和一各占一半。现在让两个位置独立采样，有一半的机会得到训练集中从未出现过的图。</p>
-<p><a class="cite" id="paper-2611-24738" href="https://arxiv.org/abs/2611.24738" title="Jeveration: System One Models Now Generate" target="_blank" rel="noopener noreferrer">Jeveration</a> 把这个缺口算了出来。给定提示词，在所有位置独立的模型里，真实分布到最优近似的 KL 散度，等于每个位置的熵加起来，再减去整张图的联合熵。恰好是独立预测漏掉的位置间依赖。</p>
-<p>给两个位置看同一份随机输入就好办了。假定它正负等概率，约定为正时都选一，为负时都选零。两个位置连对方选了什么都不用看，就可以同时决定。可是，训练时临时抽一个随机数，配给眼前这张图，交叉熵的最优答案照旧。正数见过的零和一还是各占一半。模型完全可以不理这个数。</p>
-<p>Jeveration 有个巧妙的做法。先拿真图，遮住一部分码，让模型学补全。等它学会了，再让生成器用随机输入自己选出整张图，遮住其中一部分。这回补全器能看到的那些码，都是生成器自己选的。</p>
-<p>有了第一个零，真图上学出来的补全器会坚持第二位也该是零。另一个持续在生成样本上训练的补全器，如果生成器还在独立采样，就会给出各半的概率。两者的概率差提供了更新方向。把两个位置全遮住试试，这个差别马上又消失了。</p>
-<h2 id="s2">给了两份噪声，模型用了哪一份</h2>
-<p>从重建转到生成，输入端有个变化常被低估。以前从图里露出一点，便知道剩下的部分应该大致长什么样。现在要靠一份和真图毫无关系的随机输入，在许多合理的答案中选定一个。</p>
-<p><a class="cite" id="paper-2610-20331" href="https://arxiv.org/abs/2610.20331" title="Are We Overthinking One-Step Generation?" target="_blank" rel="noopener noreferrer">Priming</a> 里有个实验，拿已经训练好的 <a class="cite" id="paper-2602-04770" href="https://arxiv.org/abs/2602.04770" title="Generative Modeling via Drifting" target="_blank" rel="noopener noreferrer">Drifting</a> 和 W-Flow，固定类别和随机风格向量，只换输入的高斯噪声。</p>
+ <div class="sections"><a href="#s1"><b>01</b>学会补全，还差在哪儿？</a><a href="#s2"><b>02</b>生成器为什么要跟自己比？</a><a href="#s3"><b>03</b>把重建和生成分开训练</a></div>
+ <div class="prose"><p>给一张加过噪的猫的照片，要求恢复原图，训练集给得出答案。给一份纯噪声，要求生成一只猫，训练集中没有哪一只猫天然属于这份噪声。</p>
+<p>如果每次都随机挑一张照片当答案，直接做平方回归，最优预测是这个类别的平均图。可这一年读到好几篇论文，明明在做一步生成，最后写下来的损失依旧是平方误差。</p>
+<p>所以我现在看这类方法，会先把损失函数放在一边，去找每个样本的回归目标。有个很方便的判断办法。固定这次的输入和输出，假如模型在别的输入上已经生成了大量相似的图，这一次的目标会跟着变吗？</p>
+<h2 id="s1">学会补全，还差在哪儿？</h2>
+<p>把像素换成离散图像码，把平方误差换成交叉熵，问题还在。<a class="cite" id="paper-2611-24738" href="https://arxiv.org/abs/2611.24738" title="Jeveration: System One Models Now Generate" target="_blank" rel="noopener noreferrer">Jeveration</a> 讨论了一种最直接的做法，给定提示词，一次预测所有位置的概率，再分别采样。即使每个位置都学到了准确的边缘分布，合在一起仍然可能是一幅不合理的图。每个位置各自选了一种合理的画法，彼此没选到一块儿去。</p>
+<p>并行预测本身倒没有这个限制。只要所有位置都能参考同一份随机状态，它们就有条件对这次具体画哪一幅图做出一致的选择。难在训练。临时给一张真图抽一份随机状态，下一回又重抽，知道这份状态对猜中正确的码毫无帮助。模型尽可以把它忽略掉。</p>
+<p>这篇论文里我觉得最有意思的选择，是直接拿预训练的视觉语言模型来做这件事。Qwen 的主干权重冻结，几项视觉任务共用一套 LoRA，各自接输出头。做分割和深度预测时，用一组空间查询去读输入。做生成时，换成从随机状态出发的一组查询，让它们相互传递信息，一次选出整幅图的码。</p>
+<p>同一个模型兼做图生图、分割、深度预测，文生图的成绩几乎没受影响。这让我想到柏拉图表征假说。理解和合成能共用多少视觉知识，值得细查。几项任务可以共用一个主干，还远不足以说明不同模型会学到相同的表征。</p>
+<p>即便有了这套知识，模型仍得学会采样。先用真图训练它补全缺失的码，训练好以后直接让它一次出图，表现很差。到了下一阶段，作者反过来把模型自己生成的图遮掉一部分，拿给两个补全器看。</p>
+<p>一个停在真图上学完的那一刻，另一个继续拿生成图练习。两者看到的上下文完全相同。在相同的可见码和提示词下，某个码在真图里只是偶尔出现，生成器却反复选它，后一个补全器就会给这个码更高的概率。两个概率相减，便有了让生成器少选它的依据。</p>
+<p>这就是开头那个问题的一种答案。眼前这个码放在这里合情合理，模型仍可能需要降低它出现的概率。</p>
+<h2 id="s2">生成器为什么要跟自己比？</h2>
+<p>换到连续特征上，<a class="cite" id="paper-2602-04770" href="https://arxiv.org/abs/2602.04770" title="Generative Modeling via Drifting" target="_blank" rel="noopener noreferrer">Drifting</a> 把生成样本往真实样本的方向拉，同时让生成样本彼此排斥。算出一个位移，加到当前特征上，固定下来当目标，接着就可以做普通的平方回归。</p>
+<p><strong>损失函数的形式并没有决定模型能否学到分布。关键在于拿来回归的目标里，有没有关于当前生成分布的信息。</strong></p>
+<p>以排斥力为例。要理解为什么需要它，我会从生成器已经学对了的那一刻往后看。接着训练，它还会不会动？</p>
+<p><a class="cite" id="paper-2612-10032" href="https://arxiv.org/abs/2612.10032" title="Generative Couplings via Majorization-Minimization" target="_blank" rel="noopener noreferrer">MMC</a> 给了一个反例，即使生成分布和真实分布完全相同，独立抽两个小批次，做最优配对，再向配到的真样本回归，平均下来仍会把生成分布往中心拉。再独立抽一批生成样本做同样的匹配，减掉这次的更新，恰好能抵消这项偏差。</p>
+<p>这也解释了我为什么在意 Drifting 里吸引和排斥的相对强度。如果真实样本和生成样本来自同一个分布，互换两者的身份，位移恰好反向，平均更新就该为零。单独把哪一边调重，都破坏了这个性质。</p>
+<p>上一讲的 <a class="cite" id="paper-2512-05150" href="https://arxiv.org/abs/2512.05150" title="TwinFlow: Realizing One-step Generation on Large Models with Self-adversarial Flows" target="_blank" rel="noopener noreferrer">TwinFlow</a> 也可以这样读。拿同一个加噪样本，分别预测它在真实分布和生成分布下的速度。两边共有的去噪趋势，在相减时抵消了。留下的差异才用来纠正生成器。Jeveration 比的是补全概率，TwinFlow 比的是速度，做比较时都得知道模型自己会生成什么。</p>
+<h2 id="s3">把重建和生成分开训练</h2>
+<p>到这里还有一个麻烦。只按最终分布给分，哪怕把不同种子对应的整幅图互换，生成的这批图也完全没变。分布目标本身并不指定模型该怎样使用输入里的随机性。</p>
+<p><a class="cite" id="paper-2610-20331" href="https://arxiv.org/abs/2610.20331" title="Are We Overthinking One-Step Generation?" target="_blank" rel="noopener noreferrer">Priming</a> 的作者做过一次很直观的检查。已经训好的 Drifting 和 W-Flow 都有两份随机输入。固定类别和风格向量，只换高斯噪声，同一行的样本仍然非常相似。</p>
 <figure class="plate" id="figure"><div class="panels p2"><button type="button" title="放大原图" aria-label="放大原图，Priming · 图 3，Drifting-L" aria-haspopup="dialog"><img src="figures/06-1.png" width="490" height="248" alt="Priming · 图 3，Drifting-L" loading="lazy"><span>Drifting-L</span></button><button type="button" title="放大原图" aria-label="放大原图，Priming · 图 3，W-Flow XL/2" aria-haspopup="dialog"><img src="figures/06-2.png" width="490" height="248" alt="Priming · 图 3，W-Flow XL/2" loading="lazy"><span>W-Flow XL/2</span></button></div>
  <figcaption>每一行固定类别和风格嵌入，只换输入的高斯噪声。观察样本间的相似程度，才能判断不同随机输入分别控制了什么。<small><a href="https://arxiv.org/html/2610.20331v2#S2.F3.fig1">Priming · 图 3 ↗</a>　Woobin Park, Jaeyeon Kim, Yilun Du, Sitan Chen, Bohyung Han　<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></figcaption></figure>
-<p>第一组水獭有的从左边探出头来，有的从右边，背景同样虚化，画面里都只露了半截身子。再看第二组水里的水獭，连浮在水面上的姿势都没怎么变。平时把风格向量和高斯噪声一起换掉，光看生成结果很丰富，根本看不出其中一份输入被用得这么少。</p>
-<p>可在 Drifting 自己的消融里，从一开始就去掉随机风格输入，重新训练，FID 只差一点。两边用的模型规格有别，我更想强调的是这两种实验的区别。一份随机输入在训练好的网络里承担了多少变化，和从训练第一天起就不给它这份输入能不能学好，答案完全可以不同。</p>
-<p>Priming 的作者想让模型更充分地利用输入的高斯噪声。先把原图大幅加噪，固定噪声水平练重建，让网络习惯从图像输入里找决定构图的线索。随后给它纯噪声，换一个按分布算的损失。</p>
-<p>我觉得两段训练各有一件对方很难办到的事。只要各种图出现的比例相同，分布损失就分不清哪份随机输入管什么。反过来，一张图单独看再好，若模型已经生成了太多相近的图，重建损失也无从得知。</p>
-<h2 id="s3">给每个样本挑最合适的真图也会出错</h2>
-<p>Drifting 用来训练生成器的损失依然可以写成回归。拿当前生成样本的特征，加上一个位移，固定下来当目标。这个样本该往哪儿动，同时取决于周围的真样本和其他生成样本。前者吸引，后者排斥。作者试过只把排斥加重，效果很差。反过来，只把吸引加重，也很差。</p>
-<p>吸引力容易理解。让我想通排斥力的，是 <a class="cite" id="paper-2612-10032" href="https://arxiv.org/abs/2612.10032" title="Generative Couplings via Majorization-Minimization" target="_blank" rel="noopener noreferrer">MMC</a> 里一个很漂亮的例子。</p>
-<p>假设真实分布是在单位区间上均匀取数，输入噪声也一样。让生成器直接输出输入。它已经学对了。</p>
-<p>每次抽两个生成值，再独立抽两个真实值。小的配小的，大的配大的。按平方距离算，这是这一批里能找到的最优配对。</p>
-<p>盯住一个生成值 x。它在这批里排大的概率是 x，排小的概率是 1−x。独立抽来的两个真实值，大的平均是三分之二，小的平均是三分之一。这样一算，分给 x 的平均回归目标是 (1+x)/3。</p>
-<p>除了正中间那个点，所有样本的目标都往中心偏。每一批明明用足了所有真样本，每一批的配对也都算对了。可同一个 x 下次碰上谁，会决定它排第几。批次换来换去，平方回归学到的就是这些目标的平均。</p>
-<p>现在再独立抽一批生成样本，照样和当前批排序配对，把这次回归给出的梯度减掉。两次都只从当前批回传梯度，配对和参照值全固定。只要模型已经学对，两批参照就来自同一个分布。哪怕每批这么小，平均更新也恰好抵消。</p>
-<p>回看 Drifting 那组消融，我就很难把排斥当成随手调一下的多样性奖励。即便分布已经正确，一边的力量偏重，模型也可能继续动。Priming 的后训练同样从跨分布匹配代价里减去生成样本之间的自匹配项。</p>
-<p>连批内配对也可以省掉。<a class="cite" id="paper-2607-18198" href="https://arxiv.org/abs/2607.18198" title="Three-Body Scattering for Generative Modeling" target="_blank" rel="noopener noreferrer">Three-Body Scattering</a> 让当前样本分别指向一个独立抽来的真样本和生成样本，把两个方向各自化成单位长度再相减。若直接减位移，当前位置就从式子里消掉了，平均下来只能看出两群样本的均值差。除以长度以后，当前位置还留在分母里。</p>
-<p>所以，见到一个用均方误差训练的一步生成器，我会先去看等号右边，那个拿来回归的目标是怎么来的。Jeveration 把模型已经画过的图用来训练补全器，Drifting 直接用它们算位移，Priming 的后训练拿它们做自匹配。一个样本该怎么改，都跟模型还生成过哪些别的样本有关。</p>
-<p>开头那只猫，单独看，我挑不出毛病。把同一条提示下换了几百颗种子画出来的猫全摆在一起，倘若张张都长这个样子，我就知道训练还差在哪儿了。</p></div>
- <details id="sources"><summary>论文与选读理由　<small>5 篇论文</small></summary><ol><li><small class="hint">把连续像素换成离散码，分开并行生成能力和独立监督能学到的依赖关系。</small><a href="https://arxiv.org/abs/2611.24738" target="_blank" rel="noopener noreferrer" lang="en">Jeveration: System One Models Now Generate <span>↗</span></a></li><li><small class="hint">查明训练好的生成器用了哪份随机输入，再看重建预训练怎样衔接分布目标。</small><a href="https://arxiv.org/abs/2610.20331" target="_blank" rel="noopener noreferrer" lang="en">Are We Overthinking One-Step Generation? <span>↗</span></a></li><li><small class="hint">对照去掉风格输入与训练后固定输入，再用吸引、排斥强度失衡的实验解释为何需要自比较。</small><a href="https://arxiv.org/abs/2602.04770" target="_blank" rel="noopener noreferrer" lang="en">Generative Modeling via Drifting <span>↗</span></a></li><li><small class="hint">用生成分布已经学对的情形，验算每批都做最优配对后，期望回归目标为何仍然偏向中心。</small><a href="https://arxiv.org/abs/2612.10032" target="_blank" rel="noopener noreferrer" lang="en">Generative Couplings via Majorization-Minimization <span>↗</span></a></li><li><small class="hint">说明样本间的相对位置也能直接给出修正方向，不必先给每份噪声分配一个固定的真样本。</small><a href="https://arxiv.org/abs/2607.18198" target="_blank" rel="noopener noreferrer" lang="en">Three-Body Scattering for Generative Modeling <span>↗</span></a></li></ol></details>
- </article><div class="turn"><a href="05.html"><small>上一讲</small>生成真的需要一条直线吗？</a><a href="index.html#c06" title="八讲目录" aria-label="八讲目录">目录</a><a href="07.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>能算出来的结构，还要让模型画吗？</a></div>
+<p>平时把两份输入一起换，看到结果足够多样，很难察觉这么多变化集中在风格向量上。Priming 舍掉了额外的风格向量。给定类别，模型要生成不同的图，就得靠那份高斯噪声。作者先让网络做了一段有明确答案的训练。</p>
+<p>在固定强度下给原图加很重的噪声。输入里还有原图的线索，用得越好，越有机会降低重建误差。接下来保留同一个网络，拿掉最后一点原图信息。此时再让它复原那张照片就没道理了，训练的对象换成整批生成图和真图的特征分布。算过两批之间的匹配代价，还要减去生成样本之间的自匹配项。</p>
+<p>我觉得 Priming 最有意思的地方，在于它把两种监督分得这么清楚。图像内部有哪些依赖关系，可以借助有明确答案的重建任务先学。各种合理的图像各该出现多少次，单张原图给不出答案。到这一步，几种做分布匹配的方法都拿模型自己的输出当了参照。</p>
+<p>扩散训练把这两件事放在一起学。现在可以把它们拆开，分别研究了。</p></div>
+ <details id="sources"><summary>论文与选读理由　<small>5 篇论文</small></summary><ol><li><small class="hint">主干冻结的视觉语言模型能补全缺失的码，为什么仍要比较真图与生成图上的条件预测？</small><a href="https://arxiv.org/abs/2611.24738" target="_blank" rel="noopener noreferrer" lang="en">Jeveration: System One Models Now Generate <span>↗</span></a></li><li><small class="hint">平方回归的目标怎样随模型分布改变？吸引与排斥在什么时候应当抵消？</small><a href="https://arxiv.org/abs/2602.04770" target="_blank" rel="noopener noreferrer" lang="en">Generative Modeling via Drifting <span>↗</span></a></li><li><small class="hint">用已经正确的生成分布，检验有限批次最优配对产生的系统偏差。</small><a href="https://arxiv.org/abs/2612.10032" target="_blank" rel="noopener noreferrer" lang="en">Generative Couplings via Majorization-Minimization <span>↗</span></a></li><li><small class="hint">把同一个样本交给两个时间分支，比较当前生成分布与真实分布的速度差。</small><a href="https://arxiv.org/abs/2512.05150" target="_blank" rel="noopener noreferrer" lang="en">TwinFlow: Realizing One-step Generation on Large Models with Self-adversarial Flows <span>↗</span></a></li><li><small class="hint">重建教模型使用输入线索，纯噪声阶段怎样靠跨分布与自匹配训练同一个网络？</small><a href="https://arxiv.org/abs/2610.20331" target="_blank" rel="noopener noreferrer" lang="en">Are We Overthinking One-Step Generation? <span>↗</span></a></li></ol></details>
+ </article><div class="turn"><a href="05.html"><small>上一讲</small>拉直采样轨迹，为什么连终点都可以换？</a><a href="index.html#c06" title="八讲目录" aria-label="八讲目录">目录</a><a href="07.html"><small>下一讲 <span aria-hidden="true">⟶</span></small>代码该画什么？</a></div>
  <dialog aria-label="论文原图"><button type="button" class="close" aria-label="关闭" autofocus>×</button><img alt=""><p></p></dialog></main><footer><a href="index.html">© Yetbye · 2026</a><a class="top" href="#top">回到页首 ↑</a></footer></body></html>
